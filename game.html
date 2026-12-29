@@ -47,6 +47,14 @@ canvas{display:block;touch-action:none}
 #load,.ldlike{position:fixed;inset:0;background:#000;z-index:35;overflow:hidden}   /* insegna e caricamento visibili fin dal primo istante, anche tornando con ESC */
 #load .bgs,.ldlike .bgs{transform:translate(-50%,-50%) scale(1.04);filter:none;opacity:1}   /* nero fin dal primo istante: mai la scena prima dell'insegna */
 #pick.nofont .bgs,#pick.nofont .spin{visibility:hidden}
+#pick{display:flex;flex-direction:column;align-items:center;overflow-y:auto;overflow-x:hidden}#pick .wrap{margin:auto 0;padding:16px 0 20px}#pick .bgs,#pick .spin{position:fixed}
+#pick .stage{height:min(380px,46vh)}
+#pick .vsec{margin:22px 0 0}#pick .vsec h2{font-size:20px}
+#pick .vrow{display:flex;gap:14px;justify-content:center;padding:6px 12px 0}
+#pick .vc{width:min(210px,28vw);border-radius:14px;overflow:hidden;background:rgba(255,255,255,.06);border:1px solid rgba(185,162,127,.35);padding:0;cursor:pointer;display:flex;flex-direction:column;transition:transform .2s,border-color .2s,box-shadow .2s;color:#fff;font-family:StyOrb,Helvetica,Arial,sans-serif}
+#pick .vc:hover,#pick .vc:focus-visible{transform:translateY(-3px);border-color:#d9c7a3;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+#pick .vc img{width:100%;aspect-ratio:3/2;object-fit:cover;display:block;background:radial-gradient(circle at 50% 45%,#2b2d31,#111215)}
+#pick .vc .t{padding:7px 10px 9px;text-align:left;background:rgba(10,13,18,.55)}#pick .vc .t b{display:block;font-size:13px;letter-spacing:.1em}#pick .vc .t small{font-size:10px;letter-spacing:.16em;color:#b9a27f}   /* sezione "scegli il veicolo" */
 /* smartphone in orizzontale (poca altezza): schede proporzionate all'altezza, figure intere, tutto dentro lo schermo */
 @media (max-height:540px){
  #pick .wrap{--cw:min(calc((100vh - 128px)*.66),30vw)}
@@ -61,6 +69,7 @@ canvas{display:block;touch-action:none}
  #pick .dots{margin-bottom:6px}
  #pick .go{font-size:13px;padding:7px 24px;border-radius:10px}
  #pick .foot{display:none}
+ #pick .vsec{margin:12px 0 0}#pick .vsec h2{font-size:14px}#pick .vc{width:min(170px,24vw)}#pick .vc img{aspect-ratio:16/9}
 }
 .glass{background:rgba(14,18,24,.64);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-radius:14px}
 .top{position:fixed;left:max(16px,env(safe-area-inset-left));top:max(14px,env(safe-area-inset-top));max-width:min(460px,calc(100vw - 32px));padding:12px 16px 13px}
@@ -115,7 +124,7 @@ kbd{display:inline-block;min-width:18px;padding:1px 5px;border-radius:5px;backgr
 </head>
 <body>
 <div id="load"><div class="bgs" aria-hidden="true"><b>STYMAN</b><i></i><span>INDUSTRIES</span></div><div class="spin" aria-label="Caricamento"></div></div>
-<div id="pick" hidden><div class="bgs" aria-hidden="true"><b>STYMAN</b><i></i><span>INDUSTRIES</span></div><div class="spin" aria-label="Caricamento"></div><div class="wrap"><h2>Scegli il personaggio</h2><div class="sub" id="pickD">Con chi esplori l'isola?</div><div class="stage"><button class="arr l" id="pickP" aria-label="Precedente">‹</button><div class="track" id="pickL"></div><button class="arr r" id="pickN" aria-label="Successivo">›</button></div><div class="dots" id="pickDots"></div><button class="go" id="pickGo">Gioca</button><div class="foot">← → per scorrere · Invio per iniziare · S Styman · J John · A Auraman</div></div></div>
+<div id="pick" hidden><div class="bgs" aria-hidden="true"><b>STYMAN</b><i></i><span>INDUSTRIES</span></div><div class="spin" aria-label="Caricamento"></div><div class="wrap"><h2>Scegli il personaggio</h2><div class="sub" id="pickD">Con chi esplori l'isola?</div><div class="stage"><button class="arr l" id="pickP" aria-label="Precedente">‹</button><div class="track" id="pickL"></div><button class="arr r" id="pickN" aria-label="Successivo">›</button></div><div class="dots" id="pickDots"></div><button class="go" id="pickGo">Gioca</button><div class="foot">← → per scorrere · Invio per iniziare · S Styman · J John · A Auraman</div><div class="vsec"><h2>Scegli il veicolo</h2><div class="vrow" id="vehL"></div><div class="foot">Apri una scheda per vedere il veicolo · T trasforma · Esc chiude</div></div></div></div>
 <div class="hud glass"><div class="m" id="hm">A piedi</div><div class="v" id="hv">0 km/h</div><div class="r"><span id="ha"></span><span id="hx"></span></div><div class="r bt" id="hbt" style="display:none"><span class="bico" id="hbi2"><i></i><i></i><i></i><i></i><i></i></span><span id="hbtx"></span></div><div class="bar" id="hb" hidden><i id="hbi"></i></div></div>
 <div id="prompt" class="glass"></div>
 <div id="msg" class="glass"></div>
@@ -1742,9 +1751,9 @@ const HOME={x:-40.1,z:-17.6,psi:PI/2};   /* più avanti: dietro si passa per pre
 const TR={x:HOME.x,y:RIDE,z:HOME.z,psi:HOME.psi,pitch:0,roll:0,v:0,th:0,steer:0,ground:true,dist:0,vy:0,rot:0,rr:0,pr:0,yr:0,stall:false,braking:false};
 let q=0,goal=0,ang=PI/2,rate=0,TBk=0,fold=1;
 /* istantanea della STYCAR per il traffico autonomo: plane=1 ali aperte e pale distese, 0 configurazione stradale */
-window.__CARSNAP=plane=>{const ez=v=>v*v*(3-2*v),qq=plane?1:0,sw=ez(qq),tw=ez(qq),ins=ez(qq);
+window.__CARSNAP=plane=>{const ez=v=>v*v*(3-2*v),qq=typeof plane==='number'?Math.min(1,Math.max(0,plane)):(plane?1:0),   /* accetta anche valori intermedi per l'animazione di trasformazione */sw=ez(qq),tw=ez(qq),ins=ez(qq);
   for(const w of wings){w.base.position.set(0.28+WSH+0.0279,0.52,w.sd*(0.475+0.0304-WINS*ins));w.swing.rotation.y=-w.sd*(PI/2+5*PI/180)*(1-sw);w.twist.rotation.z=(PI/2)*(1-tw);}
-  rearSet(plane?.3:0);for(const f of blades)f.rotation.z=plane?0:(PI/2-0.1);for(const d of discs)d.userData.isDisc=1;for(const p of props)p.userData.isProp=1;
+  rearSet(.3*qq);for(const f of blades)f.rotation.z=(PI/2-0.1)*(1-ez(qq));for(const d of discs)d.userData.isDisc=1;for(const p of props)p.userData.isProp=1;
   const sp=carF.position.clone(),sr=carF.rotation.clone();carF.position.set(0,0,0);carF.rotation.set(0,0,0);carF.updateMatrixWorld(true);
   const c=carF.clone(true);carF.position.copy(sp);carF.rotation.copy(sr);return {obj:c,rideY:RIDE};};
 const WB=FX-RX;
@@ -2338,6 +2347,8 @@ window.__STYKESNAP2=(wj=0,solo=false)=>{const g=new THREE.Group();const q0=q;q=1
   const a=bike.clone(true);a.position.set(0,0,0);a.rotation.set(0,0,0);g.add(a);if(!solo){const b=plat.clone(true);b.position.set(0,0,0);b.rotation.set(0,0,0);g.add(b);}mods.forEach((m,i)=>m.rot[0].rotation.y=rr[i]);q=q0;pose();return g;};   /* solo=true: eVTOL senza i moduli ruota (vista 3D del datasheet) */   /* eVTOL con i moduli ruota staccati, per lo showroom */
 window.__STYKESNAP=(up=false)=>{const g=new THREE.Group();const q0=q,s0=STAND;q=0;if(up)STAND=0;pose();const rr=mods.map(m=>m.rot[0].rotation.y);for(const m of mods)m.rot[0].rotation.y=restAt(m,0);bike.updateMatrixWorld(true);
   const a=bike.clone(true);a.position.set(0,0,0);a.rotation.set(0,0,0);g.add(a);const b=plat.clone(true);b.position.set(0,0,0);b.rotation.set(0,0,0);g.add(b);mods.forEach((m,i)=>m.rot[0].rotation.y=rr[i]);q=q0;STAND=s0;pose();return g;};   /* up=true: pattini alzati (vista 3D del datasheet) */   /* moto completa per il traffico su strada */
+window.__STYKESNAPQ=(qv,withPlat=true)=>{const g=new THREE.Group();const q0=q,s0=STAND;q=qv;STAND=0;pose();const rr=mods.map(m=>m.rot[0].rotation.y);for(const m of mods)m.rot[0].rotation.y=restAt(m,qv);bike.updateMatrixWorld(true);plat.updateMatrixWorld(true);
+  const a=bike.clone(true);a.position.set(0,0,0);a.rotation.set(0,0,0);g.add(a);if(withPlat){const b=plat.clone(true);b.position.set(0,0,0);b.rotation.set(0,0,0);g.add(b);}mods.forEach((m,i)=>m.rot[0].rotation.y=rr[i]);q=q0;STAND=s0;pose();return g;};   /* STYKE a metà trasformazione (qv 0 moto → 1 eVTOL), pattini alzati: per l'animazione nella scheda */
 const api={id:'styke',name:'STYKE',occ:false,door:0,dist:6.5,obj:P,
   seat:{parent:bike,pos:SEATP,q:seatQ,cfg:{hy:.55,hz:0,lean:-.36,   /* schiena appoggiata allo schienale in moto e in eVTOL */   /* in moto Styman si piega in avanti verso il manubrio, in eVTOL resta appoggiato allo schienale */fx:.2,fy:.3,fz:.3,fp:0,
     hand:i=>{const k=i?1:0;WMOD.grip[k].getWorldPosition(_h);tank[k].getWorldPosition(_t);return bike.worldToLocal(_h.lerp(_t,1-HB()));},
@@ -3422,7 +3433,7 @@ SR.sheet=()=>{let el=document.getElementById('srDS');if(!el){el=document.createE
 SR.show=p=>{const el=SR.sheet(),d=p.ds;el.innerHTML='<div style="font:700 11px StyOrb,Helvetica,sans-serif;letter-spacing:.28em;color:#b9a27f">DATASHEET · STYMAN INDUSTRIES</div>'+
   '<div style="font:700 26px StyOrb,Helvetica,sans-serif;letter-spacing:.12em;margin:8px 0 0">'+d.t+'</div><div style="font:500 13px StyOrb,Helvetica,sans-serif;letter-spacing:.22em;color:#b9a27f;margin:2px 0 12px">'+d.m+'</div>'+
   '<div style="height:1px;background:#b9a27f;opacity:.6;margin:0 0 8px"></div>'+d.rows.map(r=>'<div style="display:flex;justify-content:space-between;gap:16px;padding:6px 0;border-bottom:1px solid rgba(185,162,127,.18)"><span style="color:#b7ab95">'+r[0]+'</span><span style="text-align:right;font-variant-numeric:tabular-nums">'+r[1]+'</span></div>').join('')+
-  (d.ctrl?'<div style="font:700 11px StyOrb,Helvetica,sans-serif;letter-spacing:.24em;color:#b9a27f;margin:16px 0 6px">COMANDI</div>'+d.ctrl.map(r=>'<div style="display:flex;gap:12px;align-items:center;padding:4px 0"><span style="min-width:74px;text-align:center;font:600 12px Helvetica,Arial,sans-serif;color:#0e0f11;background:#b9a27f;border-radius:4px;padding:2px 6px">'+r[0]+'</span><span>'+r[1]+'</span></div>').join(''):'')+'<div style="margin-top:10px;font-size:11px;color:#8d8576">D per chiudere · a sinistra il modello 3D da girare con il mouse</div>';el.style.opacity='1';el.style.transform='none';SR.open=true;SR.cur=p;try{SR.viewShow(p);}catch(e){console.warn('vista 3D',e);}};
+  (d.ctrl?'<div style="font:700 11px StyOrb,Helvetica,sans-serif;letter-spacing:.24em;color:#b9a27f;margin:16px 0 6px">COMANDI</div>'+d.ctrl.map(r=>'<div style="display:flex;gap:12px;align-items:center;padding:4px 0"><span style="min-width:74px;text-align:center;font:600 12px Helvetica,Arial,sans-serif;color:#0e0f11;background:#b9a27f;border-radius:4px;padding:2px 6px">'+r[0]+'</span><span>'+r[1]+'</span></div>').join(''):'')+'<div style="margin-top:10px;font-size:11px;color:#8d8576">D per chiudere · a sinistra il modello 3D da girare con il mouse</div>';el.style.opacity='1';el.style.transform='none';SR.open=true;SR.cur=p;if(!SR.noView)try{SR.viewShow(p);}catch(e){console.warn('vista 3D',e);}};
 SR.hide=()=>{const el=document.getElementById('srDS');if(el){el.style.opacity='0';el.style.transform='translateY(-6px)';}SR.open=false;SR.cur=null;SR.viewHide();};
 /* accanto al datasheet: il veicolo in 3D da girare (trascinando) e avvicinare (rotella), su uno sfondo leggermente oscurato ma trasparente */
 SR.V=null;
@@ -3450,6 +3461,20 @@ SR.viewShow=p=>{const X=(SR.ex||[]).find(x=>x.ds===p.ds);if(!X||!X.h)return;
   V.dim.style.opacity='1';V.cv.style.opacity='1';V.cv.style.pointerEvents='auto';V.hint.style.opacity='1';V.on=true;
   const loop=()=>{if(!V.on)return;const r=V.cv.getBoundingClientRect();const pw=Math.max(1,r.width|0),ph=Math.max(1,r.height|0);if(V.cv.width!==Math.round(pw*V.R.getPixelRatio())||V.cv.height!==Math.round(ph*V.R.getPixelRatio())){V.R.setSize(pw,ph,false);V.C.aspect=pw/ph;V.C.updateProjectionMatrix();}
     V.C.setViewOffset(pw,ph,-V.PAN.x,-V.PAN.y,pw,ph);V.ctl.update();V.R.render(V.S,V.C);V.raf=requestAnimationFrame(loop);};cancelAnimationFrame(V.raf);loop();};
+/* animazione di trasformazione nella vista 3D: una sequenza di pose del veicolo mostrate una dopo l'altra, sempre attorno allo stesso centro */
+SR.viewMorph=(frames,dur,done)=>{const V=SR.V;if(!V||!V.obj||!frames.length){done&&done();return;}const o0=V.obj.children[0],off=o0.position.clone(),fg=new THREE.Group();
+  for(const f of frames){try{SR.clean&&SR.clean(f);}catch(e){}f.position.add(off);f.visible=false;fg.add(f);}V.obj.add(fg);const t0=performance.now();let last=-1;
+  const step=()=>{const k=Math.min(1,(performance.now()-t0)/dur),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2,i=Math.min(frames.length-1,Math.floor(e*(frames.length-1)+.5));
+   if(i!==last){if(last>=0)frames[last].visible=false;else o0.visible=false;frames[i].visible=true;last=i;}
+   if(k<1)requestAnimationFrame(step);else{V.obj.remove(o0);const fin=frames[frames.length-1];fg.remove(fin);V.obj.remove(fg);V.obj.add(fin);done&&done();}};
+  requestAnimationFrame(step);};
+/* per i veicoli senza pose intermedie (STYPACK): si rimpicciolisce ruotando, cambia forma e torna grande */
+SR.viewSwap=(p,done)=>{const V=SR.V;if(!V||!V.obj){done&&done();return;}const g0=V.obj,cp=V.C.position.clone(),t0=performance.now();
+  const sh=(k,obj,inn)=>{const e=k*k*(3-2*k),s=inn?Math.max(.01,e):Math.max(.01,1-e);obj.scale.setScalar(s);obj.rotation.y=(inn?(1-e):e)*PI;};
+  const a1=()=>{const k=Math.min(1,(performance.now()-t0)/380);sh(k,g0,false);if(k<1)return requestAnimationFrame(a1);
+   SR.viewShow(p);   /* nuova inquadratura adatta alla nuova forma */const g1=V.obj,t1=performance.now();sh(0,g1,true);
+   const a2=()=>{const k=Math.min(1,(performance.now()-t1)/420);sh(k,g1,true);if(k<1)requestAnimationFrame(a2);else{g1.scale.setScalar(1);g1.rotation.y=0;done&&done();}};requestAnimationFrame(a2);};
+  requestAnimationFrame(a1);};
 SR.viewHide=()=>{const V=SR.V;if(!V)return;V.on=false;cancelAnimationFrame(V.raf);V.dim.style.opacity='0';V.cv.style.opacity='0';V.cv.style.pointerEvents='none';V.hint.style.opacity='0';};
 SR.toggle=()=>{if(SR.open)SR.hide();else if(SR.near)SR.show(SR.near);};
 SR.tick=()=>{SR.near=null;if(SR.in&&SR.plaques&&mode==='foot'){const p=root.position;for(const q of SR.plaques)if(Math.hypot(p.x-q.x,p.z-q.z)<1.1){SR.near=q;break;}}if(SR.open&&SR.cur!==SR.near)SR.hide();
@@ -4026,7 +4051,7 @@ var PNAME='Styman';
     const tick=now=>{const d=now-lt;lt=now;const el=now-t0;
       if(!skipSet&&(window.__FRC||0)-f0>=4){skipSet=true;window.__PICKSKIP=1;}
       if(skipSet)calm=d<34?calm+1:0;
-      const R=window.__REALT,done=!!(window.__SR&&window.__SR.g)&&window.__HDRDONE&&(!R||R.end||R.ok);if(!done)calm=0;   /* aspetta anche showroom costruito, cielo HDR e texture caricate: niente lavori pesanti dopo la comparsa */
+      const R=window.__REALT;let done=!!(window.__SR&&window.__SR.g)&&window.__HDRDONE&&(!R||R.end||R.ok);if(done&&!window.__VTH){try{window.__VTHUMBS&&window.__VTHUMBS();}catch(e){window.__VTH=1;}done=false;}if(!done)calm=0;   /* aspetta anche showroom costruito, cielo HDR e texture caricate: niente lavori pesanti dopo la comparsa */
       if((skipSet&&done&&calm>=30&&el>1700)||el>16000){fin();return;}requestAnimationFrame(tick);};
     requestAnimationFrame(tick);},60);};Promise.all([document.fonts.load('600 100px StyOrb','STYMAN'),document.fonts.load('500 60px StyOrb','INDUSTRIES')]).then(()=>document.fonts.ready).then(start,start);setTimeout(start,4000);}   /* carattere dichiarato nel CSS: pronto prima che l'insegna compaia */   /* l'insegna compare solo quando il suo carattere è caricato: mai prima con un font sbagliato */
  const _av=new THREE.Vector3(),AURA=new THREE.MeshBasicMaterial({color:0xffb63d,transparent:true,opacity:.3,blending:THREE.AdditiveBlending,depthWrite:false,depthFunc:THREE.EqualDepth,side:THREE.BackSide}),
@@ -4065,6 +4090,34 @@ var PNAME='Styman';
  const choose=i=>{if(pk.classList.contains('out')||!pk.classList.contains('ready'))return;PNAME=CH[i][0];if(PNAME==='John')johnify(STY.root);if(i===CH.length-1)glowUp(STY.root,true);
    for(const k in keys)keys[k]=false;PRESS.length=0;pk.classList.add('out');setTimeout(()=>pk.remove(),480);window.__PAUSE=0;window.__PICKSKIP=0;removeEventListener('keydown',kd,true);removeEventListener('resize',rs);msg('Si parte con '+PNAME+'!');};
  $('pickP').onclick=()=>show(sel-1);$('pickN').onclick=()=>show(sel+1);$('pickGo').onclick=()=>choose(sel);
+ /* ===== scegli il veicolo: schede STYPACK, STYKE, STYCAR (modalità chiusa); la scheda apre datasheet + modello 3D, T trasforma, Esc chiude ===== */
+ const VEHS=[{n:'STYPACK',m:'BACKPACK MODE',a:'pkB',b:'pkS'},{n:'STYKE',m:'DRIVE MODE',a:'skR',b:'skF'},{n:'STYCAR',m:'DRIVE MODE',a:'carR',b:'carF'}];
+ const VL=$('vehL'),VC=VEHS.map((v,i)=>{const c=document.createElement('button');c.className='vc';c.innerHTML='<img alt=""><div class="t"><b>'+v.n+'</b><small>'+v.m+'</small></div>';c.addEventListener('click',e=>{e.stopPropagation();if(pk.classList.contains('ready'))vOpen(i);});VL.appendChild(c);return c;});
+ const XK=k=>(window.__SR&&__SR.ex||[]).find(X=>X.k===k);
+ /* miniature disegnate una volta sola, prima che compaia la scelta */
+ window.__VTHUMBS=()=>{if(window.__VTH)return true;const S=window.__SR;if(!S||!S.g||!S.ex||!window.__STYKESNAP||!window.__CARSNAP)return false;
+  const R=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});R.setPixelRatio(1);R.setSize(420,280,false);R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.05;R.outputColorSpace=THREE.SRGBColorSpace;R.setClearColor(0,0);
+  const SC=new THREE.Scene(),pm=new THREE.PMREMGenerator(R);SC.environment=pm.fromScene(new RoomEnvironment(),.04).texture;SC.add(new THREE.HemisphereLight(0xfff4e6,0x40382e,.6));const dl=new THREE.DirectionalLight(0xffffff,1.6);dl.position.set(3,5,4);SC.add(dl);
+  const C=new THREE.PerspectiveCamera(30,1.5,.05,200);
+  VEHS.forEach((v,i)=>{try{const X=XK(v.a);if(!X)return;const o=(X.view&&X.view())||X.make();if(!o)return;try{S.clean&&S.clean(o);}catch(e){}o.updateMatrixWorld(true);
+    const bb=new THREE.Box3();o.traverseVisible(m=>{if(m.isMesh){if(!m.geometry.boundingBox)m.geometry.computeBoundingBox();bb.union(m.geometry.boundingBox.clone().applyMatrix4(m.matrixWorld));}});
+    const c=bb.getCenter(new THREE.Vector3()),sz=bb.getSize(new THREE.Vector3()),r=Math.max(sz.x,sz.y,sz.z)*.62,yaw=X.fwd==='+x'?-.75:.62;
+    const g=new THREE.Group();o.position.sub(c);g.add(o);g.rotation.y=yaw;SC.add(g);const zf=(X.zm||1)*(v.n==='STYPACK'?1.35:v.n==='STYCAR'?.7:1);C.position.set(0,r*.75*zf,r*3.1*zf);C.lookAt(0,-r*.05,0);R.render(SC,C);VC[i].querySelector('img').src=R.domElement.toDataURL('image/png');SC.remove(g);}catch(e){console.warn('miniatura',e);}});
+  pm.dispose();R.dispose();window.__VTH=1;return true;};
+ let VS=null;
+ const vHint=()=>{const el=document.getElementById('srDS');if(!el)return;for(const d of [...el.children])if(/D per chiudere/.test(d.textContent))d.remove();const h=document.createElement('div');h.style.cssText='margin-top:12px;font:500 11px StyOrb,Helvetica,sans-serif;letter-spacing:.12em;color:#b9a27f';h.textContent='T trasforma · Esc chiude';el.appendChild(h);};
+ const vOpen=i=>{const v=VEHS[i],X=XK(v.a);if(!X||!window.__SR)return;VS={v,open:false,busy:false};__SR.show({ds:X.ds});vHint();
+  const V=__SR.V;if(V){V.dim.style.pointerEvents='auto';V.dim.onclick=vClose;}};
+ const vClose=()=>{if(!VS)return;VS=null;__SR.hide();const V=__SR.V;if(V){V.dim.style.pointerEvents='none';V.dim.onclick=null;}};
+ const vFrames=(v,open)=>{const N=16,fr=[];
+  if(v.n==='STYCAR'){for(let j=0;j<=N;j++){const q=open?1-j/N:j/N;const s=__CARSNAP(q);if(s&&s.obj)fr.push(s.obj);}}
+  else if(v.n==='STYKE'&&window.__STYKESNAPQ){for(let j=0;j<=N;j++){const q=open?1-j/N:j/N;fr.push(__STYKESNAPQ(q,q<.97));}}
+  return fr.length?fr:null;};
+ const vMorph=()=>{if(!VS||VS.busy)return;VS.busy=true;const st=VS,to=XK(st.open?st.v.a:st.v.b);if(!to){st.busy=false;return;}
+  const fin=()=>{st.open=!st.open;st.busy=false;if(VS!==st)return;__SR.noView=true;__SR.show({ds:to.ds});__SR.noView=false;vHint();};
+  const fr=vFrames(st.v,st.open);if(fr)__SR.viewMorph(fr,1500,fin);else __SR.viewSwap({ds:to.ds},fin);};
+ addEventListener('keydown',e=>{if(!VS||!document.getElementById('pick'))return;e.preventDefault();e.stopImmediatePropagation();if(e.repeat)return;
+  if(e.code==='Escape')vClose();else if(e.code==='KeyT')vMorph();},true);   /* mentre la scheda è aperta i tasti servono solo a lei */
  const kd=e=>{if(pk.classList.contains('out'))return;if(!pk.classList.contains('ready')){e.preventDefault();return;}   /* un tasto durante l'insegna salta l'introduzione */const n=+e.key;let used=true;
    if(e.code==='ArrowLeft')show(sel-1);else if(e.code==='ArrowRight')show(sel+1);else if(e.code==='Enter'||e.code==='Space')choose(sel);else if(n>=1&&n<=CH.length)show(n-1);else if({KeyS:'Styman',KeyJ:'John',KeyA:'Auraman'}[e.code]&&!e.repeat){const i=CH.findIndex(c=>c[0]==={KeyS:'Styman',KeyJ:'John',KeyA:'Auraman'}[e.code]);if(i>=0){show(i);choose(i);}else used=false;}else used=false;   /* S, J, A: scelta diretta del personaggio */
    if(used){e.preventDefault();e.stopImmediatePropagation();}};addEventListener('keydown',kd,true);
