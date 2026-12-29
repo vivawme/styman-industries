@@ -3229,7 +3229,8 @@ function buildShowroom(){if(SR.built)return;SR.built=true;
   /* foto vera della parete in roccia dello showroom, con le sue luci: fondo delle schede della schermata iniziale */
   window.__ROCKSHOT=()=>{try{const vis=G.visible,si=sun.intensity,fg=scene.fog&&scene.fog.density;G.visible=true;sun.intensity=0;if(scene.fog)scene.fog.density=0;const M=window.__MTN,mv=M&&M.visible;if(M)M.visible=false;
     const W=1280,H=800,rt=new THREE.WebGLRenderTarget(W,H,{samples:4,colorSpace:THREE.SRGBColorSpace});const cam=new THREE.PerspectiveCamera(30,W/H,.05,60),a=(337-30)*Math.PI/180,dx=Math.sin(a),dz=Math.cos(a);
-    cam.position.set(SR.x+dx*(RR-3.6),2.4,SR.z+dz*(RR-3.6));cam.lookAt(SR.x+dx*RR,2.4,SR.z+dz*RR);const pr=renderer.getRenderTarget();renderer.setRenderTarget(rt);renderer.render(scene,cam);
+    cam.position.set(SR.x+dx*(RR-3.6),2.4,SR.z+dz*(RR-3.6));cam.lookAt(SR.x+dx*RR,2.4,SR.z+dz*RR);cam.layers.set(5);const L5=[];scene.traverse(o=>{if(o.isLight||o===SR.rockWall){o.layers.enable(5);L5.push(o);}});const fov0=cam.fov;cam.fov=22;cam.updateProjectionMatrix();   /* solo la parete di roccia con le luci dello showroom, nient'altro */
+    const pr=renderer.getRenderTarget();renderer.setRenderTarget(rt);renderer.render(scene,cam);L5.forEach(o=>o.layers.disable(5));
     const px=new Uint8Array(W*H*4);renderer.readRenderTargetPixels(rt,0,0,W,H,px);renderer.setRenderTarget(pr);rt.dispose();G.visible=vis;sun.intensity=si;if(scene.fog)scene.fog.density=fg;if(M)M.visible=mv;
     const cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d'),id=c.createImageData(W,H);for(let y=0;y<H;y++)id.data.set(px.subarray((H-1-y)*W*4,(H-y)*W*4),y*W*4);c.putImageData(id,0,0);return cv;}catch(e){console.warn('rockshot',e);return null;}};const KC=1.5,Y0=HH-KC,CL=Y0+KC*PI/2;   /* raccordo curvo parete-volta, come una grotta */
   const cove=(a,s,o,out)=>{let r,y,ph=0;if(s<=Y0){r=RR-o;y=s;}else if(s<=CL){ph=(s-Y0)/KC;r=RR-KC*(1-Math.cos(ph))-o*Math.cos(ph);y=Y0+KC*Math.sin(ph)-o*Math.sin(ph);}else{ph=PI/2;r=RR-KC-(s-CL);y=HH-o;}
@@ -3268,7 +3269,7 @@ function buildShowroom(){if(SR.built)return;SR.built=true;
      const hole=lx<.7&&yy<2.36;
      const dr=hole?0:.03+.55*n*Math.max(.3,edge)*cf-pin*(1-.25*n);const cp=cove(a,sP,0),rr=Math.hypot(cp.x,cp.z)+dr*cf,yv=cp.y+(sP>Y0?.55*n*(1-cf)*.6:0);P.setXYZ(i,Math.sin(a)*rr,yv-HH/2,Math.cos(a)*rr);}
    geo.computeVertexNormals();
-   SR.rockSrc=tx.source;   const w=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({map:tx,bumpMap:bt,bumpScale:4,color:0xffffff,roughness:.97,side:THREE.BackSide,envMapIntensity:.35}));w.position.y=HH/2;w.receiveShadow=true;G.add(w);
+   SR.rockSrc=tx.source;   const w=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({map:tx,bumpMap:bt,bumpScale:4,color:0xffffff,roughness:.97,side:THREE.BackSide,envMapIntensity:.35}));w.position.y=HH/2;w.receiveShadow=true;G.add(w);SR.rockWall=w;
    /* soffitto in roccia come le pareti: volta irregolare (sale fino a ~0,6 m), si raccorda alle pareti sul bordo */
    {const ct=tx.clone();ct.wrapT=THREE.RepeatWrapping;ct.repeat.set(3,6);ct.needsUpdate=true;const cb=bt.clone();cb.wrapT=THREE.RepeatWrapping;cb.repeat.set(3,6);cb.needsUpdate=true;
     const cg=new THREE.CircleGeometry(RR+.6,200,0,2*PI);{const g2=new THREE.PlaneGeometry(2*RR+1.2,2*RR+1.2,220,220);cg.dispose();}
@@ -4152,7 +4153,8 @@ var PNAME='Styman';
   const V=__SR.V,bx=()=>{V.obj.updateMatrixWorld(true);const b=new THREE.Box3();V.obj.traverseVisible(m=>{if(m.isMesh){if(!m.geometry.boundingBox)m.geometry.computeBoundingBox();b.union(m.geometry.boundingBox.clone().applyMatrix4(m.matrixWorld));}});return b;};
   const b0=bx(),r0=Math.max(.2,b0.getSize(new THREE.Vector3()).length()/2),d0=V.C.position.distanceTo(V.ctl.target);let tail=0;
   /* l'inquadratura segue il veicolo mentre cambia forma, così resta sempre tutto visibile */
-  const fit=()=>{const b=bx();if(b.isEmpty())return;const c=b.getCenter(new THREE.Vector3()),r=Math.max(.2,b.getSize(new THREE.Vector3()).length()/2),dir=V.C.position.clone().sub(V.ctl.target).normalize(),dc=V.C.position.distanceTo(V.ctl.target),dd=d0*r/r0;
+  const X0=XK(st.v.a)||{},piv=()=>{let sp=null;V.obj.traverse(m=>{if(!sp&&m.userData&&m.userData.seatP){const q=m.userData.seatP;sp=m.localToWorld(new THREE.Vector3(q.x,q.y,q.z));}});if(sp&&X0.pv)sp.add(new THREE.Vector3(X0.pv.x,X0.pv.y,X0.pv.z));return sp;};   /* se il veicolo ha una seduta il centro resta quello dello showroom (STYCAR: subito dietro il sedile) */
+  const fit=()=>{const b=bx();if(b.isEmpty())return;const c=piv()||b.getCenter(new THREE.Vector3()),r=Math.max(.2,b.getSize(new THREE.Vector3()).length()/2),dir=V.C.position.clone().sub(V.ctl.target).normalize(),dc=V.C.position.distanceTo(V.ctl.target),dd=d0*r/r0;
    V.ctl.target.lerp(c,.12);V.C.position.copy(V.ctl.target).addScaledVector(dir,dc+(dd-dc)*.12);V.ctl.minDistance=Math.min(V.ctl.minDistance,dd*.5);V.ctl.maxDistance=Math.max(V.ctl.maxDistance,dd*2.5);};
   const step=()=>{if(st.dead)return;const k=Math.min(1,(performance.now()-t0)/D),t=from+(dest-from)*k;lv.LV.set(t);lv.sync();if(pl&&st.v.n==='STYKE')pl.visible=!(dest===1&&k>=1);fit();
    if(k<1||tail++<40)requestAnimationFrame(step);if(k>=1&&tail===1){st.open=!st.open;st.busy=false;__SR.noView=true;__SR.show({ds:to.ds});__SR.noView=false;vHint();}};requestAnimationFrame(step);};   /* stessa durata e stesse fasi della trasformazione nel gioco */
