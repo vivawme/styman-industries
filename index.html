@@ -47,6 +47,21 @@ canvas{display:block;touch-action:none}
 #load,.ldlike{position:fixed;inset:0;background:#000;z-index:35;overflow:hidden}   /* insegna e caricamento visibili fin dal primo istante, anche tornando con ESC */
 #load .bgs,.ldlike .bgs{transform:translate(-50%,-50%) scale(1.04);filter:none;opacity:1}   /* nero fin dal primo istante: mai la scena prima dell'insegna */
 #pick.nofont .bgs,#pick.nofont .spin{visibility:hidden}
+/* smartphone in orizzontale (poca altezza): schede proporzionate all'altezza, figure intere, tutto dentro lo schermo */
+@media (max-height:540px){
+ #pick .wrap{--cw:min(calc((100vh - 128px)*.66),30vw)}
+ #pick h2{font-size:15px;margin:0 0 2px}
+ #pick .stage{height:calc(100vh - 128px);margin:6px 0 6px}
+ #pick .track{gap:14px}
+ #pick .pc{width:var(--cw);border-radius:12px}
+ #pick .pc img{object-fit:contain;object-position:50% 40%}
+ #pick .pc .t{padding:5px 8px 6px}#pick .pc .t b{font-size:12px}#pick .pc .t small{font-size:9.5px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ #pick .arr{width:36px;height:36px;font-size:16px}
+ #pick .arr.l{left:max(8px,calc(50% - var(--cw)/2 - 64px))}#pick .arr.r{right:max(8px,calc(50% - var(--cw)/2 - 64px))}
+ #pick .dots{margin-bottom:6px}
+ #pick .go{font-size:13px;padding:7px 24px;border-radius:10px}
+ #pick .foot{display:none}
+}
 .glass{background:rgba(14,18,24,.64);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-radius:14px}
 .top{position:fixed;left:max(16px,env(safe-area-inset-left));top:max(14px,env(safe-area-inset-top));max-width:min(460px,calc(100vw - 32px));padding:12px 16px 13px}
 .top h1{margin:0;font-size:17px;font-weight:700;letter-spacing:.02em}
@@ -4045,7 +4060,7 @@ var PNAME='Styman';
  let sel=0;const cards=[],dots=[];
  CH.forEach(([n,d],i)=>{const b=document.createElement('button');b.className='pc'+(i===CH.length-1?' aura':'');b.innerHTML=(shots[i]?`<img alt="" src="${shots[i]}">`:'<div style="flex:1"></div>')+`<div class="t"><b>${n}</b><small>${d}</small></div>`;
    b.onclick=()=>{if(i===sel)choose(i);else show(i);};L.appendChild(b);cards.push(b);const dt=document.createElement('i');$('pickDots').appendChild(dt);dots.push(dt);});
- const show=i=>{sel=(i+CH.length)%CH.length;const w=cards[0].offsetWidth+22;L.style.transform=`translateX(${-sel*w-cards[0].offsetWidth/2}px)`;cards.forEach((c,k)=>c.classList.toggle('on',k===sel));dots.forEach((c,k)=>c.classList.toggle('on',k===sel));$('pickD').textContent=CH[sel][1];};
+ const show=i=>{sel=(i+CH.length)%CH.length;const w=cards[0].offsetWidth+(parseFloat(getComputedStyle(L).columnGap)||22);L.style.transform=`translateX(${-sel*w-cards[0].offsetWidth/2}px)`;cards.forEach((c,k)=>c.classList.toggle('on',k===sel));dots.forEach((c,k)=>c.classList.toggle('on',k===sel));$('pickD').textContent=CH[sel][1];};
  const choose=i=>{if(pk.classList.contains('out')||!pk.classList.contains('ready'))return;PNAME=CH[i][0];if(PNAME==='John')johnify(STY.root);if(i===CH.length-1)glowUp(STY.root,true);
    for(const k in keys)keys[k]=false;PRESS.length=0;pk.classList.add('out');setTimeout(()=>pk.remove(),480);window.__PAUSE=0;window.__PICKSKIP=0;removeEventListener('keydown',kd,true);removeEventListener('resize',rs);msg('Si parte con '+PNAME+'!');};
  $('pickP').onclick=()=>show(sel-1);$('pickN').onclick=()=>show(sel+1);$('pickGo').onclick=()=>choose(sel);
