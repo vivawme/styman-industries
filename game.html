@@ -51,7 +51,7 @@ canvas{display:block;touch-action:none}
 #pick .stage{height:min(380px,46vh)}
 #pick .vsec{margin:0}#pick .wrap:not(.s2) .vsec,#pick .wrap.s2 .csec{display:none}#pick .wrap.s2{animation:pkIn .45s ease}@keyframes pkIn{from{opacity:0;transform:translateY(10px)}}#pick .sub2{font-size:12px;letter-spacing:.14em;color:#b9a27f;margin:-2px 0 4px}   /* due schermate: prima il personaggio, poi veicoli e garage */
 
-#pick .pc.veh img{object-fit:contain;background:#cbc3b1}#pick .pc.veh .t small{color:#b9a27f;letter-spacing:.14em}   /* schede dei veicoli, come quelle dei personaggi */
+#pick .csec .pc img{object-fit:cover}#pick .pc.veh img{object-fit:contain;background:#cbc3b1}#pick .pc.veh .t small{color:#b9a27f;letter-spacing:.14em}   /* schede dei veicoli, come quelle dei personaggi */
 /* smartphone in orizzontale (poca altezza): schede proporzionate all'altezza, figure intere, tutto dentro lo schermo */
 @media (max-height:540px){
  #pick .wrap{--cw:min(calc((100vh - 128px)*.66),30vw)}
@@ -4096,7 +4096,7 @@ var PNAME='Styman';
    for(let k=0;k<4;k++)STY.update(1/60);STY.root.updateMatrixWorld(true);   /* posa in piedi applicata prima di fotografarlo */
    const base=STY.root.clone(true);base.position.set(0,0,0);base.rotation.set(0,0,0);base.traverse(o=>{if(o.isLight||o.isSprite)o.visible=false;if(o.isMesh&&o.material&&!Array.isArray(o.material)&&(o.material.transparent&&o.material.opacity<.6))o.visible=false;});
    const cam=new THREE.PerspectiveCamera(26,W/H,.1,50);
-   const BG=[['#3a5068','#1b2430'],['#4a4f58','#16181c'],['#8a6420','#2a1c06']];
+   const BG=[['#c2ab86','#5a4a34'],['#4a4f58','#16181c'],['#8a6420','#2a1c06']];
    const ANG=[-.45,-.45,-.45];   /* tutti girati verso destra come John */
    CH.forEach((c,i)=>{const m=base.clone(true);if(c[0]==='John')johnify(m);if(i===CH.length-1)glowUp(m,false,.55);sc.add(m);m.updateMatrixWorld(true);const bb=new THREE.Box3();m.traverse(o=>{if(o.isMesh&&o.visible&&o.material.blending!==THREE.AdditiveBlending){let v=true,q=o;while(q){if(!q.visible)v=false;q=q.parent;}if(v)bb.expandByObject(o,false);}});const ctr=bb.getCenter(new THREE.Vector3()),hgt=bb.max.y-bb.min.y;
      const a=ANG[i],d=hgt*2.75;cam.position.set(ctr.x+Math.sin(a)*d,ctr.y+hgt*.08,ctr.z+Math.cos(a)*d);cam.lookAt(ctr.x,ctr.y-hgt*.02,ctr.z);
@@ -4135,8 +4135,8 @@ var PNAME='Styman';
   const W=new THREE.Group();W.add(g);return {obj:W,g,roots,LV,sv,sync,t:0};};window.__mkLive=mkLive;window.__VEHS=VEHS;
  /* miniature verticali come quelle dei personaggi, disegnate una volta sola prima che compaia la scelta */
  const CTO={im:null,get img(){if(!this.im)this.im=window.__ROCKSHOT&&window.__ROCKSHOT();return this.im;},get complete(){const i=this.img;return !!(i&&i.width);}};   /* la roccia delle pareti dello showroom, sfocata, come fondo delle schede */
- const fitC=()=>{document.querySelectorAll('#pick .csec .pc').forEach(c=>{const im=c.querySelector('img'),t=c.querySelector('.t');if(!im||!im.naturalWidth)return;c.style.width='';const w0=c.offsetWidth,h=c.clientHeight-(t?t.offsetHeight:0);if(h>20)c.style.width=Math.min(w0,Math.round(h*im.naturalWidth/im.naturalHeight))+'px';});try{show(sel);}catch(e){}};   /* le schede dei personaggi prendono la forma della figura: sempre intera, senza fasce */
- addEventListener('resize',()=>requestAnimationFrame(fitC));
+ const fitC=()=>{document.querySelectorAll('#pick .csec .pc').forEach(c=>{const im=c.querySelector('img'),t=c.querySelector('.t');if(!im||!im.naturalWidth)return;c.style.width='';c.style.height='';c.style.alignSelf='';const w0=c.offsetWidth,th=t?t.offsetHeight:0,h=c.clientHeight-th,q=im.naturalWidth/im.naturalHeight;if(h>20){if(h*q<=w0)c.style.width=Math.round(h*q)+'px';else{c.style.height=Math.round(w0/q+th)+'px';c.style.alignSelf='center';}}});try{show(sel);}catch(e){}};   /* le schede dei personaggi prendono la forma della figura: sempre intera, senza fasce */
+ addEventListener('resize',()=>{requestAnimationFrame(fitC);setTimeout(fitC,250);setTimeout(fitC,700);});document.addEventListener('fullscreenchange',()=>{setTimeout(fitC,60);setTimeout(fitC,400);});try{new ResizeObserver(()=>requestAnimationFrame(fitC)).observe(document.querySelector('#pick .csec .stage')||document.getElementById('pick'));}catch(e){}   /* anche entrando o uscendo dallo schermo intero */
  const edgeBg=im=>{const f=()=>{try{const c=document.createElement('canvas');c.width=c.height=4;const x=c.getContext('2d');x.drawImage(im,0,0,im.naturalWidth,Math.max(1,im.naturalHeight*.02),0,0,4,4);const d=x.getImageData(1,1,1,1).data;im.style.background='rgb('+d[0]+','+d[1]+','+d[2]+')';fitC();}catch(e){}};if(im.complete&&im.naturalWidth)f();im.addEventListener('load',f);};   /* le fasce ai lati prendono il colore del bordo della miniatura */
  setTimeout(()=>document.querySelectorAll('#pick .csec .pc img').forEach(edgeBg),0); const IVO='#cbc3b1';const cottoBg=(ctx,W,H)=>{ctx.fillStyle=IVO;ctx.fillRect(0,0,W,H);};   /* fondo monocromo avorio, come le pedane dei veicoli nello showroom */
  window.__COTTOBG=()=>{const cv=document.createElement('canvas');cv.width=1280;cv.height=800;cottoBg(cv.getContext('2d'),1280,800);return cv.toDataURL('image/jpeg',.85);};
