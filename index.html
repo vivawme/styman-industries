@@ -16,7 +16,7 @@ canvas{display:block;touch-action:none}
 #pick .bgs b{font-weight:600;font-size:min(150px,12.5vw);letter-spacing:.14em;line-height:1;padding-left:.14em}
 #pick .bgs i{display:block;width:62%;height:max(3px,.45vw);background:#b9a27f}
 #pick .bgs span{font-weight:500;font-size:min(64px,5.4vw);letter-spacing:.42em;color:#d9cdb2;padding-left:.42em}
-#pick .wrap{position:relative;z-index:1;font-family:StyOrb,Helvetica,Arial,sans-serif;opacity:0;transform:translateY(8px);transition:opacity .7s .35s,transform .7s .35s}
+#pick .wrap{position:relative;z-index:1;font-family:StyOrb,Helvetica,Arial,sans-serif;opacity:0;transform:translateY(8px);transition:opacity .45s .1s,transform .45s .1s}
 #pick.ready .wrap{opacity:1;transform:none}
 #pick h2,#pick .sub,#pick .pc .t b,#pick .pc .t small,#pick .go,#pick .hint,#pick .wrap>div{font-family:StyOrb,Helvetica,Arial,sans-serif}
 #pick h2{letter-spacing:.08em;font-weight:600;text-transform:uppercase;color:#e9e2d2}
@@ -3998,7 +3998,14 @@ var PNAME='Styman';
  const pk=$('pick'),L=$('pickL');window.__PAUSE=1;pk.hidden=false;pk.style.visibility='hidden';
  {let go=false;const start=()=>{if(go)return;go=true;pk.style.visibility='';const t0=performance.now();
    /* mentre gira l'icona: shader compilati e qualche fotogramma della scena già disegnato, poi la scena si ferma e compaiono i personaggi */
-   setTimeout(()=>{try{renderer.compile(scene,camera);}catch(e){}const f0=window.__FRC||0;const wait=()=>{if((window.__FRC||0)-f0>=4&&performance.now()-t0>1700){window.__PICKSKIP=1;window.__PICKWARM=1;pk.classList.add('ready');}else if(performance.now()-t0>8000){window.__PICKSKIP=1;window.__PICKWARM=1;pk.classList.add('ready');}else setTimeout(wait,60);};wait();},60);};Promise.all([document.fonts.load('600 100px StyOrb','STYMAN'),document.fonts.load('500 60px StyOrb','INDUSTRIES')]).then(()=>document.fonts.ready).then(start,start);setTimeout(start,4000);}   /* carattere dichiarato nel CSS: pronto prima che l'insegna compaia */   /* l'insegna compare solo quando il suo carattere è caricato: mai prima con un font sbagliato */
+   setTimeout(()=>{try{renderer.compile(scene,camera);}catch(e){}const f0=window.__FRC||0;
+    /* i personaggi compaiono solo quando il browser è davvero libero: scena preparata e una ventina di fotogrammi di fila senza intoppi (nessun caricamento pesante in corso) */
+    let calm=0,lt=performance.now(),skipSet=false;const fin=()=>{window.__PICKSKIP=1;window.__PICKWARM=1;pk.classList.add('ready');};
+    const tick=now=>{const d=now-lt;lt=now;const el=now-t0;
+      if(!skipSet&&(window.__FRC||0)-f0>=4){skipSet=true;window.__PICKSKIP=1;}
+      if(skipSet)calm=d<34?calm+1:0;
+      if((skipSet&&calm>=24&&el>1700)||el>14000){fin();return;}requestAnimationFrame(tick);};
+    requestAnimationFrame(tick);},60);};Promise.all([document.fonts.load('600 100px StyOrb','STYMAN'),document.fonts.load('500 60px StyOrb','INDUSTRIES')]).then(()=>document.fonts.ready).then(start,start);setTimeout(start,4000);}   /* carattere dichiarato nel CSS: pronto prima che l'insegna compaia */   /* l'insegna compare solo quando il suo carattere è caricato: mai prima con un font sbagliato */
  const _av=new THREE.Vector3(),AURA=new THREE.MeshBasicMaterial({color:0xffb63d,transparent:true,opacity:.3,blending:THREE.AdditiveBlending,depthWrite:false,depthFunc:THREE.EqualDepth,side:THREE.BackSide}),
    AURAZ=new THREE.MeshBasicMaterial({colorWrite:false,depthWrite:true,side:THREE.BackSide});   /* aura in due passate: prima la profondità, poi il colore una volta sola per pixel, così dove i gusci si sovrappongono (spalle) non si somma */
  /* rende dorato e luminoso un modello di Styman (il personaggio vero o il suo ritratto nel menu) */
