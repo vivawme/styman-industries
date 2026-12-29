@@ -212,7 +212,7 @@ const SKYU={sd:{value:SUNDIR},zen:{value:new THREE.Vector3(.105,.30,.72)},mid:{v
  scene.environment=pmrem.fromScene(envScene,0.02).texture;scene.environmentIntensity=.8;
  /* luce ambiente fotografica: panorama HDR reale (campo San Giuseppe, Venezia, da Poly Haven, CC0) per riflessi e luce diffusa del cielo, delle facciate e del selciato.
     Il sole del panorama è tagliato: la luce diretta resta quella del sole della scena, con le ombre; il panorama è ruotato perché il suo sole coincida con quello della scena */
- fetch('env-hdr.txt').then(r=>r.ok?r.text():Promise.reject()).then(b64=>{const bin=atob(b64.trim()),u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);const d=new RGBELoader().parse(u8.buffer);
+ window.__HDRP=fetch('env-hdr.txt').then(r=>r.ok?r.text():Promise.reject()).then(b64=>{const bin=atob(b64.trim()),u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);const d=new RGBELoader().parse(u8.buffer);
    const tex=new THREE.DataTexture(d.data,d.width,d.height,THREE.RGBAFormat,d.type);tex.colorSpace=THREE.LinearSRGBColorSpace;tex.flipY=true;tex.magFilter=tex.minFilter=THREE.LinearFilter;tex.needsUpdate=true;try{tex.mapping=THREE.EquirectangularReflectionMapping;const es=new THREE.Scene(),u=.5996,azH=Math.atan2(Math.sin(2*Math.PI*u),-Math.cos(2*Math.PI*u)),azS=Math.atan2(SUNDIR.z,SUNDIR.x);
    const sp=new THREE.Mesh(new THREE.SphereGeometry(100,64,32),new THREE.MeshBasicMaterial({map:tex,side:THREE.BackSide}));sp.rotation.y=azH-azS;es.add(sp);
    const old=scene.environment;scene.environment=pmrem.fromScene(es,0).texture;scene.environmentIntensity=.9;old&&old.dispose();tex.dispose();sp.geometry.dispose();window.__ENVHDR=1;window.__PCSCHED&&window.__PCSCHED();}catch(e){console.warn('hdr',e);}}).catch(()=>{});}   /* panorama in base64 (file .txt servibile) */
@@ -3913,7 +3913,7 @@ if(MINI){const ADD=(...os)=>{for(const o of os){o.userData.keepAll=1;scene.add(o
    Si caricano dopo l'avvio e sostituiscono le texture procedurali; se mancano resta tutto com'è */
 const REALT={ok:false,t:{},done:new Set()};window.__REALT=REALT;
 {const L=new THREE.TextureLoader(),sets=['pav','asf','cnc','rck','wod','stn','rof','irn'],maps=['d','n','a'];let n=0;const tot=sets.length*maps.length;
- for(const s of sets)for(const m of maps)L.load('tex/'+s+'_'+m+'.jpg',tx=>{tx.wrapS=tx.wrapT=THREE.RepeatWrapping;tx.anisotropy=Math.min(window.__ANI||4,renderer.capabilities.getMaxAnisotropy());if(m==='d')tx.colorSpace=THREE.SRGBColorSpace;REALT.t[s+'_'+m]=tx;if(++n===tot){REALT.ok=true;realApply();}},undefined,()=>{++n;});}
+ for(const s of sets)for(const m of maps)L.load('tex/'+s+'_'+m+'.jpg',tx=>{tx.wrapS=tx.wrapT=THREE.RepeatWrapping;tx.anisotropy=Math.min(window.__ANI||4,renderer.capabilities.getMaxAnisotropy());if(m==='d')tx.colorSpace=THREE.SRGBColorSpace;REALT.t[s+'_'+m]=tx;if(++n===tot){REALT.ok=true;REALT.end=1;realApply();}},undefined,()=>{if(++n===tot)REALT.end=1;});}
 function realTex(k,like,rep){const b=REALT.t[k];if(!b)return null;const t=b.clone();t.needsUpdate=true;if(rep)t.repeat.copy(rep);else if(like){t.repeat.copy(like.repeat);t.offset.copy(like.offset);t.rotation=like.rotation;t.center.copy(like.center);}return t;}
 function realApply(){if(!REALT.ok)return;const R=ENV.REAL||{},mats=new Set();scene.traverse(o=>{if(o.isMesh)for(const m of(Array.isArray(o.material)?o.material:[o.material]))if(m)mats.add(m);});
   for(const m of mats){if(m.userData.real)continue;
@@ -4000,11 +4000,12 @@ var PNAME='Styman';
    /* mentre gira l'icona: shader compilati e qualche fotogramma della scena già disegnato, poi la scena si ferma e compaiono i personaggi */
    setTimeout(()=>{try{renderer.compile(scene,camera);}catch(e){}const f0=window.__FRC||0;
     /* i personaggi compaiono solo quando il browser è davvero libero: scena preparata e una ventina di fotogrammi di fila senza intoppi (nessun caricamento pesante in corso) */
-    let calm=0,lt=performance.now(),skipSet=false;const fin=()=>{window.__PICKSKIP=1;window.__PICKWARM=1;pk.classList.add('ready');};
+    let calm=0,lt=performance.now(),skipSet=false;Promise.resolve(window.__HDRP).finally(()=>{window.__HDRDONE=1;});const fin=()=>{window.__PICKSKIP=1;window.__PICKWARM=1;pk.classList.add('ready');try{pk.tabIndex=-1;pk.focus({preventScroll:true});window.focus();}catch(e){}};   /* la pagina prende subito i tasti, anche dopo il ritorno con ESC */
     const tick=now=>{const d=now-lt;lt=now;const el=now-t0;
       if(!skipSet&&(window.__FRC||0)-f0>=4){skipSet=true;window.__PICKSKIP=1;}
       if(skipSet)calm=d<34?calm+1:0;
-      if((skipSet&&calm>=24&&el>1700)||el>14000){fin();return;}requestAnimationFrame(tick);};
+      const R=window.__REALT,done=!!(window.__SR&&window.__SR.g)&&window.__HDRDONE&&(!R||R.end||R.ok);if(!done)calm=0;   /* aspetta anche showroom costruito, cielo HDR e texture caricate: niente lavori pesanti dopo la comparsa */
+      if((skipSet&&done&&calm>=30&&el>1700)||el>16000){fin();return;}requestAnimationFrame(tick);};
     requestAnimationFrame(tick);},60);};Promise.all([document.fonts.load('600 100px StyOrb','STYMAN'),document.fonts.load('500 60px StyOrb','INDUSTRIES')]).then(()=>document.fonts.ready).then(start,start);setTimeout(start,4000);}   /* carattere dichiarato nel CSS: pronto prima che l'insegna compaia */   /* l'insegna compare solo quando il suo carattere è caricato: mai prima con un font sbagliato */
  const _av=new THREE.Vector3(),AURA=new THREE.MeshBasicMaterial({color:0xffb63d,transparent:true,opacity:.3,blending:THREE.AdditiveBlending,depthWrite:false,depthFunc:THREE.EqualDepth,side:THREE.BackSide}),
    AURAZ=new THREE.MeshBasicMaterial({colorWrite:false,depthWrite:true,side:THREE.BackSide});   /* aura in due passate: prima la profondità, poi il colore una volta sola per pixel, così dove i gusci si sovrappongono (spalle) non si somma */
