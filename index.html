@@ -103,7 +103,7 @@ kbd{display:inline-block;min-width:18px;padding:1px 5px;border-radius:5px;backgr
 <div id="msg" class="glass"></div>
 <button id="fs" aria-label="Schermo intero" aria-pressed="false" title="Schermo intero"><svg viewBox="0 0 24 24"><path id="fsI" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
 <div class="joy" id="joyL"><i></i></div><div class="joy" id="joyR"><i></i></div>
-<div id="tb"><button data-k="Space" id="bJ">Salta</button><button data-k="KeyT" id="bE">Monopattino</button><button data-k="KeyG" id="bG" hidden>Lascia zaino</button><button data-k="KeyR" id="bRs" hidden>Scegli personaggio</button><button data-k="KeyF" id="bF">Sali</button><button data-k="KeyB" id="bB">Bagagliaio</button><button data-k="KeyY" id="bY" hidden>Follow me</button><button data-k="KeyT" id="bT">Trasforma</button><button data-k="KeyR" id="bR">Rientro</button><button data-k="Space" id="bS">Freno</button><button data-k="ShiftLeft">Turbo</button></div>
+<div id="tb"><button data-k="Space" id="bJ">Salta</button><button data-k="KeyT" id="bE">Monopattino</button><button data-k="KeyG" id="bG" hidden>Lascia zaino</button><button id="bRs" onclick="window.__TOPICK&&window.__TOPICK()">Schermata iniziale</button><button data-k="KeyF" id="bF">Sali</button><button data-k="KeyB" id="bB">Bagagliaio</button><button data-k="KeyY" id="bY" hidden>Follow me</button><button data-k="KeyT" id="bT">Trasforma</button><button data-k="KeyR" id="bR">Rientro</button><button data-k="Space" id="bS">Freno</button><button data-k="ShiftLeft">Turbo</button></div>
 
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module">
@@ -3468,9 +3468,8 @@ setTimeout(()=>{try{buildShowroom();if(ENV.GDOOR&&!SR.doors.g)SR.mkDoor('g',ENV.
 /* R a piedi: dissolvenza al nero e ritorno alla scena iniziale (Styman in garage, zaino appeso, veicoli al loro posto) */
 let RESET=false;
 let RHOLD=0;
-/* R tenuto premuto 0,7 s: torna alla scelta del personaggio in qualunque situazione (a piedi, a bordo, con lo Stypack, durante le animazioni) */
-addEventListener('keydown',e=>{if(e.code!=='KeyR'||e.repeat)return;const pk=document.getElementById('pick');if(pk&&!pk.classList.contains('out'))return;clearTimeout(RHOLD);RHOLD=setTimeout(toPick,700);},true);
-addEventListener('keyup',e=>{if(e.code==='KeyR')clearTimeout(RHOLD);},true);addEventListener('blur',()=>clearTimeout(RHOLD));
+/* ESC: torna alla schermata iniziale (scelta del personaggio) in qualunque situazione */
+addEventListener('keydown',e=>{if(e.code!=='Escape'||e.repeat)return;const pk=document.getElementById('pick');if(pk&&!pk.classList.contains('out'))return;e.preventDefault();toPick();},true);window.__TOPICK=()=>toPick();
 function toPick(){if(RESET)return;RESET=true;let f=document.getElementById('fadeK');if(!f){f=document.createElement('div');f.id='fadeK';f.style.cssText='position:fixed;inset:0;background:#000;opacity:0;transition:opacity .45s;z-index:99;pointer-events:none';document.body.appendChild(f);}requestAnimationFrame(()=>{f.style.opacity='1';});setTimeout(()=>location.reload(),500);}
 function resetWorld(){if(RESET)return;RESET=true;let f=document.getElementById('fadeK');
   if(!f){f=document.createElement('div');f.id='fadeK';f.style.cssText='position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .45s ease;z-index:50';document.body.appendChild(f);}
@@ -3485,7 +3484,6 @@ function resetWorld(){if(RESET)return;RESET=true;let f=document.getElementById('
     setTimeout(()=>{f.style.opacity='0';RESET=false;},250);},500);}
 function act(code){
   if(code==='KeyH'){toggleHelp();return;}
-  if(mode==='foot'&&!wait&&code==='KeyR'){msg('Tieni premuto R per tornare alla scelta del personaggio…');return;}   /* R tenuto premuto: torna alla schermata di scelta del personaggio */
   if(mode==='foot'&&code==='KeyD'&&(SR.near||SR.open)){SR.toggle();return;}   /* datasheet del veicolo davanti al leggio */
   if(mode==='foot'&&!wait){
     if(code==='Space'){if(S.state==='walk'&&!(S.jy>0)&&!(S.jprep>0))S.jprep=.16;return;}   // salto
@@ -3541,7 +3539,7 @@ const STY={get mode(){return mode},get gl(){return GL},get cur(){return cur},get
     const out=[];const v=nearVeh();{const w=SR.nearDoor&&SR.nearDoor();if(w)out.push(kb('F',w==='in'?'Apri la porta dello showroom':'Torna in garage'));}if(SR.near||SR.open)out.push(kb('D',SR.open?'Chiudi datasheet':'Datasheet '+(SR.near?SR.near.name:'')));if(SR.in)out.push(kb('T',CAM.fp?'Terza persona':'Prima persona'));if(WORN&&S.state==='walk'&&!SR.in)out.push(kb('T','Monopattino')+(v?'':kb('F',nearHook()?'Appendi lo Stypack':'Lascia lo Stypack')));if(!v&&nearPack())out.push(kb('F','Indossa lo Stypack'));if(v)out.push(kb('F',v.id==='stycar'?'Guida la STYCAR':v.id==='styke'?'Guida la STYKE':(v.isOpen()?'Sali sulla STYCRAFT':(v.inGarage&&v.inGarage()?'Porta fuori la STYCRAFT e aprila':'Apri la valigia STYCRAFT e sali'))));
     {const b=VEH.find(w=>w.id==='styke');if(b&&b.toggleFollow)out.push(kb('Y',b.parking?'Annulla parcheggio':b.following?(b.nearHome()&&(b.obj.y||0)<.05?'Parcheggia la STYKE':'Ferma il follow me'):'Chiama la STYKE'));}
     for(const w of VEH)if(w.gatePrompt){const g=w.gatePrompt(root.position);if(g){const [k,...rest]=g.split('|');if(rest.length){out.push(kb(k,rest[0]));if(rest[1])out.push('<span>'+rest[1]+'</span>');}else out.push('<span>'+g+'</span>');}}
-    out.push(kb('R','Tieni premuto: scegli personaggio'));   /* reset della scena */
+    out.push(kb('Esc','Torna alla schermata iniziale'));   /* reset della scena */
     return out.join('');},
   hud(){const bk=mode==='in'&&cur?({styke:'styke',stycraft:'craft',stycar:'car'})[cur.id]:(S.state==='ride'||S.state==='deploying'?'pack':null);   /* batteria da mostrare */
     if(mode!=='foot'&&cur)return Object.assign({},cur.hud(),{bk});
@@ -3570,7 +3568,7 @@ function hud(dt){
      $('hbtx').textContent=pc+' · '+(bk==='pack'?km(20*b):bk==='styke'?km(80*b)+' su strada / '+tm(30*b)+' in volo':bk==='craft'?tm(30*b)+' di volo':km(200*b)+' su strada / '+tm(90*b)+' in volo');el.style.color=b<.15?'#ff8a7a':b<.35?'#ffd27a':'';}}
   $('hb').hidden=h.th==null;if(h.th!=null)$('hbi').style.width=(h.th*100).toFixed(0)+'%';
   const pr=STY.prompt();if(pr!==lastP){$('prompt').innerHTML=pr;$('prompt').style.display=pr?'block':'none';lastP=pr;}
-  if(TOUCH){const m=STY.mode,c=STY.cur;$('bRs').hidden=m!=='foot';$('bE').hidden=!(m==='foot'&&STY.worn);$('bJ').hidden=!(m==='foot'&&STY.S.state==='walk');$('bG').hidden=!(m==='foot'&&STY.worn&&STY.S.state==='walk');$('bG').textContent=STY.nearHook&&STY.nearHook()?'Appendi zaino':'Lascia zaino';$('bB').hidden=!(m==='foot'&&pr.includes('<kbd>B'));{const fy=m==='foot'&&pr.includes('<kbd>Y');$('bY').hidden=!fy;if(fy)$('bY').textContent=pr.includes('Parcheggia la STYKE')?'Parcheggia STYKE':pr.includes('Annulla parcheggio')?'Annulla parcheggio':pr.includes('Ferma il follow')?'Ferma follow':'Chiama STYKE';}$('bF').hidden=!(m==='in'&&c.canExit())&&!(m==='foot'&&pr.includes('<kbd>F'));$('bF').textContent=m==='in'?'Scendi':pr.includes('Indossa lo Stypack')?'Indossa':pr.includes('Appendi lo Stypack')?'Appendi':pr.includes('Lascia lo Stypack')?'Lascia':'Sali';
+  if(TOUCH){const m=STY.mode,c=STY.cur;$('bE').hidden=!(m==='foot'&&STY.worn);$('bJ').hidden=!(m==='foot'&&STY.S.state==='walk');$('bG').hidden=!(m==='foot'&&STY.worn&&STY.S.state==='walk');$('bG').textContent=STY.nearHook&&STY.nearHook()?'Appendi zaino':'Lascia zaino';$('bB').hidden=!(m==='foot'&&pr.includes('<kbd>B'));{const fy=m==='foot'&&pr.includes('<kbd>Y');$('bY').hidden=!fy;if(fy)$('bY').textContent=pr.includes('Parcheggia la STYKE')?'Parcheggia STYKE':pr.includes('Annulla parcheggio')?'Annulla parcheggio':pr.includes('Ferma il follow')?'Ferma follow':'Chiama STYKE';}$('bF').hidden=!(m==='in'&&c.canExit())&&!(m==='foot'&&pr.includes('<kbd>F'));$('bF').textContent=m==='in'?'Scendi':pr.includes('Indossa lo Stypack')?'Indossa':pr.includes('Appendi lo Stypack')?'Appendi':pr.includes('Lascia lo Stypack')?'Lascia':'Sali';
     $('bT').hidden=!(m==='in'&&(c.id==='stycar'||c.id==='styke'));$('bS').hidden=!(m==='in'&&(c.id==='stycar'||c.id==='styke'));$('bS').textContent='Freno';$('bR').hidden=!(m==='in'&&((c.id==='styke'&&(c.canAuto()||(c.isMoto()&&!c.homing())))||(c.id==='stycar'&&!c.homing())));$('joyR').style.display=m==='in'?'block':'none';}
   if(msgT>0){msgT-=.1;if(msgT<=0)$('msg').style.opacity=0;}
 }
