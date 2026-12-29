@@ -18,6 +18,7 @@ canvas{display:block;touch-action:none}
 #pick .bgs span{font-weight:500;font-size:min(64px,5.4vw);letter-spacing:.42em;color:#d9cdb2;padding-left:.42em}
 #pick .wrap{position:relative;z-index:1;font-family:StyOrb,Helvetica,Arial,sans-serif;opacity:0;transform:translateY(8px);transition:opacity .45s .1s,transform .45s .1s}
 #pick.ready .wrap{opacity:1;transform:none}
+#pick:not(.ready) .wrap{pointer-events:none}   /* durante il caricamento i personaggi (ancora invisibili) non si possono cliccare */
 #pick h2,#pick .sub,#pick .pc .t b,#pick .pc .t small,#pick .go,#pick .hint,#pick .wrap>div{font-family:StyOrb,Helvetica,Arial,sans-serif}
 #pick h2{letter-spacing:.08em;font-weight:600;text-transform:uppercase;color:#e9e2d2}
 #pick .bgs{transition:filter 1.1s ease,opacity 1.1s ease,transform 1.1s ease}
@@ -4040,7 +4041,7 @@ var PNAME='Styman';
  CH.forEach(([n,d],i)=>{const b=document.createElement('button');b.className='pc'+(i===CH.length-1?' aura':'');b.innerHTML=(shots[i]?`<img alt="" src="${shots[i]}">`:'<div style="flex:1"></div>')+`<div class="t"><b>${n}</b><small>${d}</small></div>`;
    b.onclick=()=>{if(i===sel)choose(i);else show(i);};L.appendChild(b);cards.push(b);const dt=document.createElement('i');$('pickDots').appendChild(dt);dots.push(dt);});
  const show=i=>{sel=(i+CH.length)%CH.length;const w=cards[0].offsetWidth+22;L.style.transform=`translateX(${-sel*w-cards[0].offsetWidth/2}px)`;cards.forEach((c,k)=>c.classList.toggle('on',k===sel));dots.forEach((c,k)=>c.classList.toggle('on',k===sel));$('pickD').textContent=CH[sel][1];};
- const choose=i=>{if(pk.classList.contains('out'))return;PNAME=CH[i][0];if(PNAME==='John')johnify(STY.root);if(i===CH.length-1)glowUp(STY.root,true);
+ const choose=i=>{if(pk.classList.contains('out')||!pk.classList.contains('ready'))return;PNAME=CH[i][0];if(PNAME==='John')johnify(STY.root);if(i===CH.length-1)glowUp(STY.root,true);
    for(const k in keys)keys[k]=false;PRESS.length=0;pk.classList.add('out');setTimeout(()=>pk.remove(),480);window.__PAUSE=0;window.__PICKSKIP=0;removeEventListener('keydown',kd,true);removeEventListener('resize',rs);msg('Si parte con '+PNAME+'!');};
  $('pickP').onclick=()=>show(sel-1);$('pickN').onclick=()=>show(sel+1);$('pickGo').onclick=()=>choose(sel);
  const kd=e=>{if(pk.classList.contains('out'))return;if(!pk.classList.contains('ready')){e.preventDefault();return;}   /* un tasto durante l'insegna salta l'introduzione */const n=+e.key;let used=true;
