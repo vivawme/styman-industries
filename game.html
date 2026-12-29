@@ -3460,11 +3460,13 @@ SR.viewShow=p=>{const X=(SR.ex||[]).find(x=>x.ds===p.ds);if(!X||!X.h)return;
   const o=p.obj?src:src.clone(true);o.position.set(0,0,0);o.rotation.set(0,0,0);o.scale.set(1,1,1);o.updateMatrixWorld(true);
   const bb=new THREE.Box3(),tb=new THREE.Box3();o.traverseVisible(m=>{if(!m.isMesh||!m.geometry)return;const g=m.geometry;if(!g.boundingBox)g.computeBoundingBox();if(m.isInstancedMesh){tb.makeEmpty();const M=new THREE.Matrix4();for(let i=0;i<m.count;i++){m.getMatrixAt(i,M);tb.union(g.boundingBox.clone().applyMatrix4(M));}tb.applyMatrix4(m.matrixWorld);}else tb.copy(g.boundingBox).applyMatrix4(m.matrixWorld);bb.union(tb);});   /* centro geometrico delle sole parti visibili */
   const sz=bb.getSize(new THREE.Vector3());let c=bb.getCenter(new THREE.Vector3());
-  {let sp=null;o.traverse(m=>{if(!sp&&m.userData&&m.userData.seatP){const q=m.userData.seatP;sp=m.localToWorld(new THREE.Vector3(q.x,q.y,q.z));}});if(sp){c=sp;if(X.pv)c.add(new THREE.Vector3(X.pv.x,X.pv.y,X.pv.z));}}   /* STYCAR: centro dietro lo schienale */   /* centro di rotazione: il centro della seduta (se il veicolo ne ha una) */
+  if(!p.fit){let sp=null;o.traverse(m=>{if(!sp&&m.userData&&m.userData.seatP){const q=m.userData.seatP;sp=m.localToWorld(new THREE.Vector3(q.x,q.y,q.z));}});if(sp){c=sp;if(X.pv)c.add(new THREE.Vector3(X.pv.x,X.pv.y,X.pv.z));}}   /* STYCAR: centro dietro lo schienale */   /* centro di rotazione: il centro della seduta (se il veicolo ne ha una) */
   o.position.sub(c);const w=new THREE.Group();w.add(o);V.S.add(w);V.obj=w;
+  V.fitR=p.fit?sz.length()/2:0;V.fitA=0;   /* schede della schermata iniziale: centro nel mezzo del veicolo e distanza che lo contiene sempre tutto */
   const rad=Math.max(sz.x,sz.y,sz.z)*.62;V.ctl.target.set(0,0,0);{const zf=X.zm||1;V.C.position.set(rad*2.7*zf,rad*1.35*zf,rad*3.2*zf);}   /* STYCAR: inquadratura iniziale più vicina */V.PAN.x=V.PAN.y=0;V.ctl.minDistance=rad*.7;V.ctl.maxDistance=rad*8;V.ctl.autoRotate=true;V.ctl.update();
   V.dim.style.opacity='1';V.cv.style.opacity='1';V.cv.style.pointerEvents='auto';V.hint.style.opacity='1';V.on=true;
   const loop=()=>{if(!V.on)return;const r=V.cv.getBoundingClientRect();const pw=Math.max(1,r.width|0),ph=Math.max(1,r.height|0);if(V.cv.width!==Math.round(pw*V.R.getPixelRatio())||V.cv.height!==Math.round(ph*V.R.getPixelRatio())){V.R.setSize(pw,ph,false);V.C.aspect=pw/ph;V.C.updateProjectionMatrix();}
+    if(V.fitR&&V.fitA!==V.C.aspect){V.fitA=V.C.aspect;const vf=V.C.fov*Math.PI/180,hf=2*Math.atan(Math.tan(vf/2)*V.C.aspect),d=V.fitR/Math.sin(Math.min(vf,hf)/2)*.98;V.C.position.sub(V.ctl.target).setLength(d).add(V.ctl.target);V.ctl.maxDistance=Math.max(V.ctl.maxDistance,d*2);}
     V.C.setViewOffset(pw,ph,-V.PAN.x,-V.PAN.y,pw,ph);V.ctl.update();V.R.render(V.S,V.C);V.raf=requestAnimationFrame(loop);};cancelAnimationFrame(V.raf);loop();};
 /* animazione di trasformazione nella vista 3D: una sequenza di pose del veicolo mostrate una dopo l'altra, sempre attorno allo stesso centro */
 SR.viewMorph=(frames,dur,done)=>{const V=SR.V;if(!V||!V.obj||!frames.length){done&&done();return;}const o0=V.obj.children[0],off=o0.position.clone(),fg=new THREE.Group();
@@ -4113,8 +4115,8 @@ var PNAME='Styman';
   const sync=()=>{for(const [o,c] of pairs){c.position.copy(o.position);c.quaternion.copy(o.quaternion);c.scale.copy(o.scale);c.matrixAutoUpdate=o.matrixAutoUpdate;if(!o.matrixAutoUpdate)c.matrix.copy(o.matrix);c.matrixWorldNeedsUpdate=true;c.visible=o.visible&&!hid.has(c);}for(const [s,c] of roots)c.matrixAutoUpdate=true;place();};   /* copia anche le matrici dei pezzi che il gioco muove a mano */sync();
   const W=new THREE.Group();W.add(g);return {obj:W,g,roots,LV,sv,sync,t:0};};window.__mkLive=mkLive;window.__VEHS=VEHS;
  /* miniature verticali come quelle dei personaggi, disegnate una volta sola prima che compaia la scelta */
- const CTO=new Image();CTO.src='tex/cto_d.jpg?v=2';   /* pavimento in cotto dello showroom, sfocato, come fondo delle schede */
- const cottoBg=(ctx,W,H)=>{ctx.save();ctx.fillStyle='#14110f';ctx.fillRect(0,0,W,H);if(CTO.complete&&CTO.naturalWidth){ctx.filter='blur(7px) brightness(.55) saturate(.85)';const s=W*.62;ctx.translate(W/2,H*.62);ctx.transform(1,0,0,.55,0,0);for(let y=-4;y<4;y++)for(let x=-4;x<4;x++)ctx.drawImage(CTO,x*s,y*s,s,s);}ctx.restore();
+ const CTO={get img(){const s=(window.__SR||{}).rockSrc;return s&&s.data;},get complete(){const i=this.img;return !!(i&&(i.width||i.naturalWidth));}};   /* la roccia delle pareti dello showroom, sfocata, come fondo delle schede */
+ const cottoBg=(ctx,W,H)=>{ctx.save();ctx.fillStyle='#14110f';ctx.fillRect(0,0,W,H);if(CTO.complete){const im=CTO.img,iw=im.naturalWidth||im.width,ih=im.naturalHeight||im.height;ctx.filter='blur(6px) brightness(.62) saturate(.9)';const s=Math.max(W,H)*.9,sh=s*ih/iw;for(let y=-sh;y<H+sh;y+=sh)for(let x=-s*.3;x<W+s;x+=s)ctx.drawImage(im,x,y,s,sh);}ctx.restore();
   const g=ctx.createRadialGradient(W/2,H*.5,W*.15,W/2,H*.5,W*.85);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.6)');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);};
  window.__COTTOBG=()=>{const cv=document.createElement('canvas');cv.width=1280;cv.height=800;cottoBg(cv.getContext('2d'),1280,800);return cv.toDataURL('image/jpeg',.85);};
  const doorCard=(W,H)=>{const cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d');cottoBg(c,W,H);   /* la porta del garage */
@@ -4136,8 +4138,8 @@ var PNAME='Styman';
   pm.dispose();R.dispose();window.__VTH=1;return true;};
  let VS=null;
  const vHint=()=>{const el=document.getElementById('srDS');if(!el)return;for(const d of [...el.children])if(/D per chiudere/.test(d.textContent))d.remove();const h=document.createElement('div');h.style.cssText='margin-top:12px;font:500 11px StyOrb,Helvetica,sans-serif;letter-spacing:.12em;color:#b9a27f';h.textContent='T trasforma · H chiude';el.appendChild(h);};
- const vOpen=i=>{const v=VEHS[i],X=XK(v.a);if(!X||!window.__SR)return;const lv=mkLive(v);VS={v,open:false,busy:false,lv};__SR.show({ds:X.ds,obj:lv?lv.obj:null});vHint();
-  const V=__SR.V;if(V){if(!window.__CBG)window.__CBG=window.__COTTOBG();V.dim.style.background='#0d0b0a url('+window.__CBG+') center/cover';V.dim.style.pointerEvents='auto';V.dim.onclick=vClose;}};   /* dietro la scheda: il pavimento in cotto dello showroom sfocato, nient'altro */
+ const vOpen=i=>{const v=VEHS[i],X=XK(v.a);if(!X||!window.__SR)return;const lv=mkLive(v);VS={v,open:false,busy:false,lv};__SR.show({ds:X.ds,obj:lv?lv.obj:null,fit:true});vHint();
+  const V=__SR.V;if(V){if(!window.__CBG)window.__CBG=window.__COTTOBG();V.dim.style.background='#0d0b0a url('+window.__CBG+') center/cover';V.dim.style.pointerEvents='auto';V.dim.onclick=vClose;}};   /* dietro la scheda: la roccia dello showroom sfocata, nient'altro */
  const vClose=()=>{if(!VS)return;const st=VS;VS=null;st.dead=true;if(st.lv)try{st.lv.LV.load(st.lv.sv);}catch(e){}__SR.hide();const V=__SR.V;if(V){V.dim.style.pointerEvents='none';V.dim.onclick=null;setTimeout(()=>{if(!VS)V.dim.style.background='rgba(6,7,9,.6)';},350);}};
  const vMorph=()=>{if(!VS||VS.busy||!VS.lv)return;const st=VS,lv=st.lv,to=XK(st.open?st.v.a:st.v.b);if(!to)return;st.busy=true;
   const t0=performance.now(),from=st.open?1:0,dest=1-from,D=(lv.LV.dur||3)*1000,pl=lv.roots[1]&&lv.roots[1][1];if(pl&&dest===0)pl.visible=true;
