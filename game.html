@@ -3558,18 +3558,22 @@ let RHOLD=0;
 /* H: torna alla schermata iniziale (scelta del personaggio) in qualunque situazione */
 addEventListener('keydown',e=>{if(e.code!=='KeyH'||e.repeat)return;const pk=document.getElementById('pick');if(pk&&!pk.classList.contains('out'))return;e.preventDefault();toPick();},true);window.__TOPICK=()=>toPick();
 function toPick(){if(RESET)return;RESET=true;let f=document.getElementById('fadeP');if(!f){f=document.createElement('div');f.id='load';f.innerHTML='<div class="bgs" aria-hidden="true"><b>STYMAN</b><i></i><span>INDUSTRIES</span></div><div class="spin"></div>';f.style.cssText='opacity:0;transition:opacity .45s ease;z-index:99;pointer-events:none';for(const c of f.children){c.style.transition='opacity .3s ease';c.style.opacity='0';}document.body.appendChild(f);f.id='fadeP';f.className='ldlike';}   /* uscendo con ESC compare subito l'insegna col caricamento, identica a quella dell'avvio */requestAnimationFrame(()=>requestAnimationFrame(()=>{f.style.opacity='1';}));   /* dissolvenza al nero, poi compare l'insegna e si ricarica */
- setTimeout(()=>{let ok=false;try{ok=!!(parent!==window&&parent.__STYSWAP&&parent.__STYSWAP());}catch(e){}if(!ok){for(const c of f.children)c.style.opacity='';setTimeout(()=>location.reload(),330);}},470);   /* se la schermata iniziale è già pronta in una copia caricata in anticipo, si passa subito a quella; altrimenti si ricarica */   /* stessa dissolvenza (0,45 s) del passaggio garage–showroom */}
+ setTimeout(()=>{if(!window.__REPICK){for(const c of f.children)c.style.opacity='';setTimeout(()=>location.reload(),330);return;}
+   /* ritorno senza ricaricare: a schermo nero si rimette tutto com'era e si riapre la schermata iniziale già pronta */
+   try{resetCore();window.__REPICK();}catch(e){console.warn('repick',e);location.reload();return;}
+   requestAnimationFrame(()=>requestAnimationFrame(()=>{f.style.transition='opacity .35s ease';f.style.opacity='0';setTimeout(()=>{f.remove();RESET=false;},380);}));},470);   /* stessa dissolvenza (0,45 s) del passaggio garage–showroom */}
 function resetWorld(){if(RESET)return;RESET=true;let f=document.getElementById('fadeK');
   if(!f){f=document.createElement('div');f.id='fadeK';f.style.cssText='position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .45s ease;z-index:50';document.body.appendChild(f);}
   requestAnimationFrame(()=>{f.style.opacity='1';});
-  setTimeout(()=>{
+  setTimeout(()=>{resetCore();msg('Scena iniziale');
+    setTimeout(()=>{f.style.opacity='0';RESET=false;},250);},500);}
+function resetCore(){
     for(const v of VEH)if(v.reset)v.reset();
     if(WORN||PARK.parent!==scene||Math.hypot(PARK.position.x-HOOK.x,PARK.position.z-HOOK.z)>.01){WORN=false;scene.attach(PARK);PARK.position.set(HOOK.x,PARK_GY+PARK_SHELF,HOOK.z);PARK.rotation.set(0,HOOK.ry,0);PARK.scale.setScalar(root.scale.x);PARK.visible=true;}
     PLOCK=true;Object.assign(S,{heading:PI,speed:0,state:'walk',t:0,lean:0,roll:0,turbo:0,sit:0,jy:0,jv:0,jprep:0,fy:0,fv:0});
     Object.assign(BAT,{pack:1,styke:1,craft:1,car:1});POWOFF=null;
     SR.in=false;if(SR.g)SR.g.visible=false;SR.hide&&SR.hide();for(const L of SR.lights)L.intensity=0;root.position.set(-41.68,0,-13.7);root.rotation.set(0,PI,0);GL.on=false;GL.anim=false;GL.t=0;GL.veh=null;mode='foot';cur=null;wait=null;GLW=null;
-    CAM.yaw=PI-.55;CAM.pitch=.22;msg('Scena iniziale');
-    setTimeout(()=>{f.style.opacity='0';RESET=false;},250);},500);}
+    CAM.yaw=PI*2;CAM.pitch=.22;CAM.zoom=1;CAM.dragT=0;CAM.snap=true;CAM.fpOn=false;STY.root.visible=true;for(const k in keys)keys[k]=false;PRESS.length=0;try{window.__TOD&&window.__TOD.get()!==0&&window.__TOD.apply(0);}catch(e){}}   /* tutto com'era all'avvio */
 function act(code){
   if(mode==='foot'&&code==='KeyD'&&(SR.near||SR.open)){SR.toggle();return;}   /* datasheet del veicolo davanti al leggio */
   if(mode==='foot'&&!wait){
@@ -4086,8 +4090,7 @@ var PNAME='Styman';
    /* mentre gira l'icona: shader compilati e qualche fotogramma della scena già disegnato, poi la scena si ferma e compaiono i personaggi */
    setTimeout(()=>{try{renderer.compile(scene,camera);}catch(e){}const f0=window.__FRC||0;
     /* i personaggi compaiono solo quando il browser è davvero libero: scena preparata e una ventina di fotogrammi di fila senza intoppi (nessun caricamento pesante in corso) */
-    let calm=0,lt=performance.now(),skipSet=false;Promise.resolve(window.__HDRP).finally(()=>{window.__HDRDONE=1;});const fin=()=>{window.__PICKSKIP=1;window.__PICKWARM=1;pk.classList.add('ready');const pre=(()=>{try{return !!(window.frameElement&&window.frameElement.dataset.pre==='1');}catch(e){return false;}})();if(!pre)try{pk.tabIndex=-1;pk.focus({preventScroll:true});window.focus();}catch(e){}try{parent.postMessage('styReady','*');}catch(e){}};   /* copia di riserva caricata in anticipo: pronta ma senza rubare i tasti */
- addEventListener('message',e=>{if(e.data==='styFocus')try{pk.tabIndex=-1;pk.focus({preventScroll:true});window.focus();}catch(err){}});   /* la pagina prende subito i tasti, anche dopo il ritorno con ESC */
+    let calm=0,lt=performance.now(),skipSet=false;Promise.resolve(window.__HDRP).finally(()=>{window.__HDRDONE=1;});const fin=()=>{window.__PICKSKIP=1;window.__PICKWARM=1;pk.classList.add('ready');try{pk.tabIndex=-1;pk.focus({preventScroll:true});window.focus();}catch(e){}};   /* la pagina prende subito i tasti, anche dopo il ritorno con ESC */
     const tick=now=>{const d=now-lt;lt=now;const el=now-t0;
       if(!skipSet&&(window.__FRC||0)-f0>=4){skipSet=true;window.__PICKSKIP=1;}
       if(skipSet)calm=d<34?calm+1:0;
@@ -4128,8 +4131,11 @@ var PNAME='Styman';
    b.onclick=()=>{if(i===sel)choose(i);else show(i);};L.appendChild(b);cards.push(b);const dt=document.createElement('i');$('pickDots').appendChild(dt);dots.push(dt);});
  const show=i=>{sel=(i+CH.length)%CH.length;const w=cards[0].offsetWidth+(parseFloat(getComputedStyle(L).columnGap)||22);L.style.transform=`translateX(${-sel*w-cards[0].offsetWidth/2}px)`;cards.forEach((c,k)=>c.classList.toggle('on',k===sel));dots.forEach((c,k)=>c.classList.toggle('on',k===sel));$('pickD').textContent=CH[sel][1];};
  let csel=0;const choose=i=>{csel=i;startGame(i);};   /* scelto il personaggio parte la simulazione */
- const startGame=i=>{if(pk.classList.contains('out')||!pk.classList.contains('ready'))return;try{parent.postMessage('styStart','*');}catch(e){}PNAME=CH[i][0];if(PNAME==='John')johnify(STY.root);if(i===CH.length-1)glowUp(STY.root,true);
-   for(const k in keys)keys[k]=false;PRESS.length=0;pk.classList.add('out');setTimeout(()=>pk.remove(),480);window.__PAUSE=0;window.__PICKSKIP=0;removeEventListener('keydown',kd,true);removeEventListener('resize',rs);msg('Si parte con '+PNAME+'!');};
+ let CHS=null;   /* com'era Styman prima di diventare John o Auraman */
+ window.__REPICK=()=>{if(CHS){const extra=[];STY.root.traverse(o=>{if(!CHS.has(o))extra.push(o);});extra.forEach(o=>{if(o.parent)o.parent.remove(o);});for(const [o,s] of CHS){if(s.m)o.material=s.m;o.visible=s.v;}}PNAME='Styman';
+   for(const k in keys)keys[k]=false;PRESS.length=0;window.__PAUSE=1;window.__PICKSKIP=1;pk.hidden=false;pk.classList.remove('out');pk.scrollTop=0;toS2();vshow(0);show(0);try{window.__FITC&&window.__FITC();}catch(e){}try{pk.tabIndex=-1;pk.focus({preventScroll:true});window.focus();}catch(e){}};
+ const startGame=i=>{if(pk.classList.contains('out')||!pk.classList.contains('ready'))return;if(!CHS){CHS=new Map();STY.root.traverse(o=>CHS.set(o,{m:o.material,v:o.visible}));}PNAME=CH[i][0];if(PNAME==='John')johnify(STY.root);if(i===CH.length-1)glowUp(STY.root,true);
+   for(const k in keys)keys[k]=false;PRESS.length=0;pk.classList.add('out');setTimeout(()=>{if(pk.classList.contains('out'))pk.hidden=true;},480);window.__PAUSE=0;window.__PICKSKIP=0;setTimeout(()=>{CAM.snap=false;},300);msg('Si parte con '+PNAME+'!');};   /* la schermata iniziale resta pronta, solo nascosta */
  $('pickP').onclick=()=>show(sel-1);$('pickN').onclick=()=>show(sel+1);$('pickGo').onclick=()=>choose(sel);
  /* ===== scegli il veicolo: carosello STYPACK, STYKE, STYCAR (modalità chiusa); la scheda apre datasheet + modello 3D su nero, T trasforma come nel gioco, Esc chiude ===== */
  const VEHS=[{n:'STYPACK',m:'BACKPACK MODE',a:'pkB',b:'pkS',L:'__PACKLIVE'},{n:'STYKE',m:'DRIVE MODE',a:'skR',b:'skF',L:'__STYKELIVE'},{n:'STYCAR',m:'DRIVE MODE',a:'carR',b:'carF',L:'__CARLIVE'},{n:'GARAGE',m:'ENTRA NELLA SIMULAZIONE',door:true}];
