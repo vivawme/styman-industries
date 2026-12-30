@@ -143,6 +143,14 @@ kbd{display:inline-block;min-width:18px;padding:1px 5px;border-radius:5px;backgr
 #pick h2{margin-bottom:14px}@media (max-height:540px){#pick h2{margin-bottom:6px}}   /* più aria tra titolo e schede */
 #pick.ready .bgs{opacity:.32}   /* con le schede in vista l'insegna resta molto scura sullo sfondo */
 @media (min-height:541px) and (max-height:780px){#pick .sig{font-size:60px;top:max(26px,5vh)}#pick .wrap{padding-top:calc(max(26px,5vh) + 84px)}#pick .wrap .stage{height:calc(100vh - 260px)}}   /* finestre basse: firma più piccola, schede comunque grandi */
+/* scheda aperta su smartphone: in orizzontale datasheet compatto a destra e scorrevole, in verticale modello sopra e datasheet sotto */
+@media (max-height:540px) and (orientation:landscape){#srDS{top:60px!important;right:8px!important;bottom:8px!important;width:min(44vw,360px)!important;max-height:calc(100vh - 68px)!important;box-sizing:border-box;overflow-y:auto!important;padding:10px 12px!important;font-size:11.5px!important;line-height:1.3!important}
+ #srDS>div[style*="26px"]{font-size:18px!important}#srDS>div[style*="padding:6px 0"]{padding:3px 0!important}
+ #srCV{left:8px!important;top:8px!important;width:calc(100vw - min(44vw,360px) - 24px)!important;height:calc(100vh - 34px)!important}#srHint{left:8px!important;bottom:6px!important;width:calc(100vw - min(44vw,360px) - 24px)!important}}
+@media (max-width:640px) and (orientation:portrait){#srDS{top:auto!important;left:8px!important;right:8px!important;bottom:8px!important;width:auto!important;max-height:46vh!important;box-sizing:border-box;overflow-y:auto!important;padding:12px 14px!important;font-size:12.5px!important;line-height:1.35!important}
+ #srDS>div[style*="26px"]{font-size:20px!important}#srDS>div[style*="padding:6px 0"]{padding:4px 0!important}
+ #srCV{left:0!important;top:64px!important;width:100vw!important;height:calc(54vh - 84px)!important}#srHint{left:0!important;width:100vw!important;bottom:calc(46vh + 14px)!important}}
+@media (max-width:640px) and (orientation:portrait){#vT{bottom:calc(46vh + 40px)!important}}@media (max-height:540px) and (orientation:landscape){#vT{left:calc((100vw - min(44vw,360px) - 16px)/2)!important;bottom:28px!important;padding:8px 18px!important;font-size:12px!important}}
 </style>
 </head>
 <body>
@@ -262,7 +270,7 @@ const SKYU={sd:{value:SUNDIR},zen:{value:new THREE.Vector3(.105,.30,.72)},mid:{v
  scene.environment=pmrem.fromScene(envScene,0.02).texture;scene.environmentIntensity=.8;
  /* luce ambiente fotografica: panorama HDR reale (campo San Giuseppe, Venezia, da Poly Haven, CC0) per riflessi e luce diffusa del cielo, delle facciate e del selciato.
     Il sole del panorama è tagliato: la luce diretta resta quella del sole della scena, con le ombre; il panorama è ruotato perché il suo sole coincida con quello della scena */
- window.__HDRP=fetch('env-hdr.txt').then(r=>r.ok?r.text():Promise.reject()).then(b64=>{const bin=atob(b64.trim()),u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);const d=new RGBELoader().parse(u8.buffer);
+ window.__HDRP=fetch('env.hdr').then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(buf=>{const u8=new Uint8Array(buf);const d=new RGBELoader().parse(u8.buffer);
    const tex=new THREE.DataTexture(d.data,d.width,d.height,THREE.RGBAFormat,d.type);tex.colorSpace=THREE.LinearSRGBColorSpace;tex.flipY=true;tex.magFilter=tex.minFilter=THREE.LinearFilter;tex.needsUpdate=true;try{tex.mapping=THREE.EquirectangularReflectionMapping;const es=new THREE.Scene(),u=.5996,azH=Math.atan2(Math.sin(2*Math.PI*u),-Math.cos(2*Math.PI*u)),azS=Math.atan2(SUNDIR.z,SUNDIR.x);
    const sp=new THREE.Mesh(new THREE.SphereGeometry(100,64,32),new THREE.MeshBasicMaterial({map:tex,side:THREE.BackSide}));sp.rotation.y=azH-azS;es.add(sp);
    const old=scene.environment;scene.environment=pmrem.fromScene(es,0).texture;scene.environmentIntensity=.9;old&&old.dispose();tex.dispose();sp.geometry.dispose();window.__ENVHDR=1;window.__PCSCHED&&window.__PCSCHED();}catch(e){console.warn('hdr',e);}}).catch(()=>{});}   /* panorama in base64 (file .txt servibile) */
@@ -3283,9 +3291,11 @@ function buildShowroom(){if(SR.built)return;SR.built=true;
      for(let a=0;a<2;a++)for(let b=0;b<2;b++)for(let c=0;c<2;c++)r+=hs(xi+a,yi+b,zi+c)*(a?u:1-u)*(b?v:1-v)*(c?w:1-w);return r;};
    const fbm=(x,y,z,o=5)=>{let s=0,f=1,am=.5;for(let i=0;i<o;i++){s+=am*vn(x*f,y*f,z*f);f*=2.03;am*=.5;}return s;};
    const cv=document.createElement('canvas');cv.width=1024;cv.height=512;const c=cv.getContext('2d'),im=c.createImageData(1024,512);
-   for(let j=0;j<512;j++)for(let i=0;i<1024;i++){const a=i/1024*2*PI,X=Math.cos(a)*4,Z=Math.sin(a)*4,Y=j/512*6.4;let n=fbm(X,Y,Z,6),m=fbm(X*.35+3,Y*.35,Z*.35,3),cr=Math.abs(fbm(X*1.3+9,Y*1.3,Z*1.3,4)-.5);
+   const paint=()=>{for(let j=0;j<512;j++)for(let i=0;i<1024;i++){const a=i/1024*2*PI,X=Math.cos(a)*4,Z=Math.sin(a)*4,Y=j/512*6.4;let n=fbm(X,Y,Z,6),m=fbm(X*.35+3,Y*.35,Z*.35,3),cr=Math.abs(fbm(X*1.3+9,Y*1.3,Z*1.3,4)-.5);
      let l=.62+(n-.5)*.8+(m-.5)*.35;if(cr<.012)l*=.7+cr*25;l+=(hs(i,j,1)-.5)*.16+(fbm(X*9,Y*9,Z*9,2)-.5)*.35;l=Math.max(.06,l);const k=(j*1024+i)*4,wm=m-.5;im.data[k]=Math.min(255,(206+wm*12)*l+24);im.data[k+1]=Math.min(255,(199+wm*8)*l+23);im.data[k+2]=Math.min(255,(186+wm*4)*l+21);im.data[k+3]=255;}
-   c.putImageData(im,0,0);const tx=new THREE.CanvasTexture(cv);tx.colorSpace=THREE.SRGBColorSpace;tx.wrapS=THREE.RepeatWrapping;tx.repeat.set(4,1);tx.anisotropy=8;
+   c.putImageData(im,0,0);};   /* calcolo della texture: solo se il file già pronto non arriva */
+   const RI=new Image();RI.onload=()=>{c.drawImage(RI,0,0,1024,512);tx.needsUpdate=true;bt.needsUpdate=true;};RI.onerror=()=>{paint();tx.needsUpdate=true;bt.needsUpdate=true;};RI.src='tex/srock.jpg?v=1';   /* texture della roccia già calcolata: niente secondi di calcolo all'avvio */
+   c.fillStyle='#bdb6aa';c.fillRect(0,0,1024,512);const tx=new THREE.CanvasTexture(cv);tx.colorSpace=THREE.SRGBColorSpace;tx.wrapS=THREE.RepeatWrapping;tx.repeat.set(4,1);tx.anisotropy=8;
    const bt=new THREE.CanvasTexture(cv);bt.wrapS=THREE.RepeatWrapping;bt.repeat.set(4,1);
    const geo=new THREE.CylinderGeometry(RR,RR,CL,300,78,true),P=geo.attributes.position;   /* il dettaglio fine della roccia lo dà la texture vera: meno triangoli */
    for(let i=0;i<P.count;i++){const x=P.getX(i),y=P.getY(i),z=P.getZ(i),a=Math.atan2(x,z),da=Math.abs(a);
@@ -3478,8 +3488,8 @@ SR.hide=()=>{const el=document.getElementById('srDS');if(el){el.style.opacity='0
 SR.V=null;
 SR.viewShow=p=>{const X=(SR.ex||[]).find(x=>x.ds===p.ds);if(!X||!X.h)return;
   let V=SR.V;if(!V){const dim=document.createElement('div');dim.style.cssText='position:fixed;inset:0;background:rgba(6,7,9,.6);z-index:38;opacity:0;transition:opacity .3s;pointer-events:none';document.body.appendChild(dim);
-    const cv=document.createElement('canvas');cv.style.cssText='position:fixed;left:22px;top:90px;width:calc(100vw - min(420px,calc(100vw - 44px)) - 66px);height:calc(100vh - 170px);z-index:41;opacity:0;transition:opacity .3s;pointer-events:none;cursor:grab;touch-action:none';document.body.appendChild(cv);
-    const hint=document.createElement('div');hint.style.cssText='position:fixed;left:22px;bottom:70px;width:calc(100vw - min(420px,calc(100vw - 44px)) - 66px);text-align:center;z-index:42;font:500 12px Helvetica,Arial,sans-serif;letter-spacing:.08em;color:#d8cdb6;opacity:0;transition:opacity .3s;pointer-events:none';hint.textContent='Trascina per ruotare · rotella per avvicinare';document.body.appendChild(hint);
+    const cv=document.createElement('canvas');cv.id='srCV';cv.style.cssText='position:fixed;left:22px;top:90px;width:calc(100vw - min(420px,calc(100vw - 44px)) - 66px);height:calc(100vh - 170px);z-index:41;opacity:0;transition:opacity .3s;pointer-events:none;cursor:grab;touch-action:none';document.body.appendChild(cv);
+    const hint=document.createElement('div');hint.id='srHint';hint.style.cssText='position:fixed;left:22px;bottom:70px;width:calc(100vw - min(420px,calc(100vw - 44px)) - 66px);text-align:center;z-index:42;font:500 12px Helvetica,Arial,sans-serif;letter-spacing:.08em;color:#d8cdb6;opacity:0;transition:opacity .3s;pointer-events:none';hint.textContent='Trascina per ruotare · rotella per avvicinare';document.body.appendChild(hint);
     const R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});R.setPixelRatio(Math.min(devicePixelRatio,2));R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.05;R.outputColorSpace=THREE.SRGBColorSpace;R.setClearColor(0,0);
     const S=new THREE.Scene();const pm=new THREE.PMREMGenerator(R);S.environment=pm.fromScene(new RoomEnvironment(),.04).texture;
     S.add(new THREE.HemisphereLight(0xfff4e6,0x40382e,.6));const dl=new THREE.DirectionalLight(0xffffff,1.6);dl.position.set(3,5,4);S.add(dl);const dl2=new THREE.DirectionalLight(0xbfd4ff,.5);dl2.position.set(-4,2,-3);S.add(dl2);
@@ -4020,7 +4030,7 @@ function realApply(){if(!REALT.ok)return;const R=ENV.REAL||{},mats=new Set();sce
 if(!MINI){const spots=ENV.TREESPOTS||[],plant=(mk)=>{const R=new THREE.Group();R.name='alberi';scene.add(R);spots.forEach(([x,z],i)=>{const o=mk(R);R.add(o);o.position.set(x,.6,z);o.rotation.y=(i*2.399)%(2*PI);const s=.92+((i*37)%11)/55;o.scale.setScalar(s);});};
  const ld=new GLTFLoader();
  const ldOk=gl=>{try{const M=gl.scene;M.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;const m=o.material;if(m.alphaTest>0){m.alphaToCoverage=true;m.side=THREE.DoubleSide;}m.envMapIntensity=.8;}});plant(()=>M.clone());}catch(e){console.warn('alberi',e);}};const ldErr=(e)=>{console.warn('alberi load',e);plant(R=>{const g=ENV.treeFallback(R);g.position.y=-.6;const w=new THREE.Group();R.add(w);w.add(g);return w;});};
- fetch('models/tree.txt').then(r=>r.ok?r.text():Promise.reject(r.status)).then(b=>{const s=atob(b.trim()),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);ld.parse(u.buffer,'',ldOk,ldErr);}).catch(ldErr);}
+ fetch('models/tree.glb').then(r=>r.ok?r.arrayBuffer():Promise.reject(r.status)).then(buf=>{ld.parse(buf,'',ldOk,ldErr);}).catch(ldErr);}
 /* arredi e tetti (panchine, fioriere, fontana, cordoli, lampioni, paletti, tegole): materiali scansionati con coordinate di texture proiettate in metri reali,
    così la grana del legno, la pietra e i coppi hanno la stessa scala su ogni oggetto, anche su quelli fusi insieme */
 function boxUV(o,tile){const g=o.geometry;if(!g||!g.attributes.position||!g.attributes.normal||g.userData.buv)return;g.userData.buv=1;o.updateWorldMatrix(true,false);
@@ -4033,7 +4043,7 @@ function propApply(){const PM=ENV.PROPM;if(!PM||!REALT.ok||REALT.done.has('props
   const by=new Map(cfg.map(c=>[c[0],c]));scene.traverse(o=>{if(!o.isMesh||o.isInstancedMesh)return;const c=by.get(o.material);if(c)boxUV(o,c[2]);});
   for(const [m,k,,col,useD] of cfg){if(useD){m.map=realTex(k+'_d',null,one);m.color.set(col);}m.normalMap=realTex(k+'_n',null,one);m.roughnessMap=realTex(k+'_a',null,one);m.aoMap=realTex(k+'_a',null,one);m.aoMapIntensity=.85;m.roughness=k==='irn'?.9:1;m.needsUpdate=true;}}
 /* alberi dei viali: versione leggera dello stesso albero scansionato, disegnata in un unico passaggio per tutti (istanze). Sui dispositivi touch restano quelli stilizzati */
-if(!TOUCH0&&!MINI){const ST=ENV.STREES;if(ST&&ST.list.length)fetch('models/treel.txt').then(r=>r.ok?r.text():Promise.reject(r.status)).then(b=>{const s=atob(b.trim()),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);
+if(!TOUCH0&&!MINI){const ST=ENV.STREES;if(ST&&ST.list.length)fetch('models/treel.glb').then(r=>r.ok?r.arrayBuffer():Promise.reject(r.status)).then(buf=>{const u=new Uint8Array(buf);
   new GLTFLoader().parse(u.buffer,'',gl=>{const L=ST.list,o=new THREE.Object3D(),parts=[];gl.scene.updateMatrixWorld(true);gl.scene.traverse(c=>{if(c.isMesh)parts.push(c);});
     for(const c of parts){const im=new THREE.InstancedMesh(c.geometry,c.material,L.length);if(c.material.alphaTest>0){c.material.alphaToCoverage=true;}im.castShadow=true;im.receiveShadow=true;
       L.forEach(([x,z,sc],i)=>{o.position.set(x,0,z);o.rotation.set(0,(i*2.399)%(2*PI),0);o.scale.setScalar(.95*sc+.1);o.updateMatrix();o.matrix.multiply(c.matrixWorld);im.setMatrixAt(i,o.matrix);});
@@ -4113,7 +4123,8 @@ var PNAME='Styman';
    const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));sp.scale.set(2.2,2.6,1);sp.position.y=1.05;root.add(sp);
    let ph=0;ENV.TICK.push(dt=>{ph+=dt;const k=1+Math.sin(ph*2.2)*.12;sp.scale.set(2.2*k,2.6*k,1);L2.intensity=4*k;});};
  /* ritratti: lo Styman vero clonato in una piccola scena da studio, con sfondo e inquadratura diversi per ogni personaggio */
- const shots=(()=>{const W=360,H=520,out=[];try{const r=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});r.setSize(W,H);r.outputColorSpace=THREE.SRGBColorSpace;r.toneMapping=THREE.ACESFilmicToneMapping;r.toneMappingExposure=1.0;
+ const OFFR=(w,h)=>{let r=window.__OFFR;if(!r){r=window.__OFFR=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});r.setPixelRatio(1);}r.setSize(w,h,false);return r;};   /* un solo contesto grafico per ritratti e miniature: avvio più rapido */
+ const shots=(()=>{const W=360,H=520,out=[];try{const r=OFFR(W,H);r.outputColorSpace=THREE.SRGBColorSpace;r.toneMapping=THREE.ACESFilmicToneMapping;r.toneMappingExposure=1.0;
    const sc=new THREE.Scene();sc.add(new THREE.HemisphereLight(0xeef4ff,0x5a4a3c,1.6));const k=new THREE.DirectionalLight(0xfff1dc,2.6);k.position.set(2,4,3);sc.add(k);const rim=new THREE.DirectionalLight(0x9fc4ff,1.8);rim.position.set(-3,2.5,-2);sc.add(rim);
    for(let k=0;k<4;k++)STY.update(1/60);STY.root.updateMatrixWorld(true);   /* posa in piedi applicata prima di fotografarlo */
    const base=STY.root.clone(true);base.position.set(0,0,0);base.rotation.set(0,0,0);base.traverse(o=>{if(o.isLight||o.isSprite)o.visible=false;if(o.isMesh&&o.material&&!Array.isArray(o.material)&&(o.material.transparent&&o.material.opacity<.6))o.visible=false;});
@@ -4125,7 +4136,7 @@ var PNAME='Styman';
      r.setClearColor(0,0);r.render(sc,cam);const cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d'),gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,BG[i][0]);gr.addColorStop(1,BG[i][1]);g.fillStyle=gr;g.fillRect(0,0,W,H);
      if(i===CH.length-1){const rg=g.createRadialGradient(W/2,H*.45,0,W/2,H*.45,W*.7);rg.addColorStop(0,'rgba(255,220,140,.55)');rg.addColorStop(1,'rgba(255,200,100,0)');g.fillStyle=rg;g.fillRect(0,0,W,H);}
      g.drawImage(r.domElement,0,0);out.push(cv.toDataURL('image/jpeg',.88));sc.remove(m);});
-   r.dispose();r.forceContextLoss&&r.forceContextLoss();}catch(e){console.warn('ritratti',e);}return out;})();
+   }catch(e){console.warn('ritratti',e);}return out;})();
  let sel=0;const cards=[],dots=[];
  CH.forEach(([n,d],i)=>{const b=document.createElement('button');b.className='pc'+(i===CH.length-1?' aura':'');b.innerHTML=(shots[i]?`<img alt="" src="${shots[i]}">`:'<div style="flex:1"></div>')+`<div class="t"><b>${n}</b><small>${d}</small></div>`;
    b.onclick=()=>{if(i===sel)choose(i);else show(i);};L.appendChild(b);cards.push(b);const dt=document.createElement('i');$('pickDots').appendChild(dt);dots.push(dt);});
@@ -4171,7 +4182,7 @@ var PNAME='Styman';
   
   return cv.toDataURL('image/png');};
  window.__VTHUMBS=()=>{if(window.__VTH)return true;const S=window.__SR;if(!S||!S.g||!S.ex||!window.__STYKELIVE||!window.__CARLIVE||!window.__PACKLIVE||false)return false;
-  const R=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});R.setPixelRatio(1);R.setSize(480,660,false);R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.05;R.outputColorSpace=THREE.SRGBColorSpace;R.setClearColor(0,0);
+  const R=OFFR(480,660);R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.05;R.outputColorSpace=THREE.SRGBColorSpace;R.setClearColor(0,0);
   const SC=new THREE.Scene(),pm=new THREE.PMREMGenerator(R);SC.environment=pm.fromScene(new RoomEnvironment(),.04).texture;SC.add(new THREE.HemisphereLight(0xfff4e6,0x40382e,.6));const dl=new THREE.DirectionalLight(0xffffff,1.6);dl.position.set(3,5,4);SC.add(dl);
   const C=new THREE.PerspectiveCamera(30,480/660,.05,200);
   VEHS.forEach((v,i)=>{try{if(v.door){VC[i].querySelector('img').src=doorCard(480,660);return;}const lv=mkLive(v);if(!lv)return;lv.LV.load(lv.sv);const o=lv.obj;o.updateMatrixWorld(true);
@@ -4182,26 +4193,27 @@ var PNAME='Styman';
     const R0=sz.length()/2,hf=2*Math.atan(Math.tan(15*PI/180)*C.aspect),dist=R0/Math.sin(Math.min(hf,30*PI/180)/2)*(v.n==='STYPACK'?.95:.88);C.position.set(0,dist*.18,dist);C.lookAt(0,0,0);R.render(SC,C);
     const out=document.createElement('canvas');out.width=480;out.height=660;const cx=out.getContext('2d');cottoBg(cx,480,660);{const tc=document.createElement('canvas');tc.width=480;tc.height=660;const tx=tc.getContext('2d');tx.drawImage(R.domElement,0,0,480,660);const d=tx.getImageData(0,0,480,660).data;let x0=480,x1=-1,y0=660,y1=-1;for(let y=0;y<660;y+=2)for(let x=0;x<480;x+=2)if(d[(y*480+x)*4+3]>20){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;}
      const ox=x1>=0?Math.round(240-(x0+x1)/2):0,oy=y1>=0?Math.round(330-(y0+y1)/2):0;cx.drawImage(tc,ox,oy);}   /* il veicolo disegnato viene centrato nella miniatura in base a ciò che si vede davvero */VC[i].querySelector('img').src=out.toDataURL('image/jpeg',.9);SC.remove(g);}catch(e){console.warn('miniatura',e);}});
-  pm.dispose();R.dispose();window.__VTH=1;return true;};
+  pm.dispose();try{R.dispose();R.forceContextLoss&&R.forceContextLoss();}catch(e){}window.__OFFR=null;window.__VTH=1;return true;};
  let VS=null;
  const vHint=()=>{const el=document.getElementById('srDS');if(!el)return;for(const d of [...el.children])if(/D per chiudere/.test(d.textContent))d.remove();const h=document.createElement('div');h.style.cssText='margin-top:12px;font:500 11px StyOrb,Helvetica,sans-serif;letter-spacing:.12em;color:#b9a27f';h.textContent='T trasforma · H chiude';el.appendChild(h);};
  const vOpen=i=>{const v=VEHS[i],X=XK(v.a);if(!X||!window.__SR)return;const lv=mkLive(v);VS={v,open:false,busy:false,lv};__SR.show({ds:X.ds,obj:lv?lv.obj:null,fit:true});vHint();
-  const V=__SR.V;if(V){if(!window.__CBG)window.__CBG=window.__COTTOBG();V.dim.style.background=IVO;V.hint.style.color='#f1e8d6';V.dim.style.pointerEvents='auto';V.dim.onclick=e=>{if(e.target===V.dim)vClose();};}const ds=document.getElementById('srDS');if(ds)ds.style.pointerEvents='auto';};   /* il datasheet trattiene i clic: cliccandoci sopra la scheda resta aperta */   /* dietro la scheda: avorio pieno, nient'altro */
- const vClose=()=>{if(!VS)return;const st=VS;VS=null;st.dead=true;{const ds=document.getElementById('srDS');if(ds)ds.style.pointerEvents='none';}if(st.lv)try{st.lv.LV.load(st.lv.sv);}catch(e){}__SR.hide();const V=__SR.V;if(V){V.hint.style.color='#d8cdb6';V.dim.style.pointerEvents='none';V.dim.onclick=null;setTimeout(()=>{if(!VS)V.dim.style.background='rgba(6,7,9,.6)';},350);}};
- const vMorph=()=>{if(!VS||VS.busy||!VS.lv)return;const st=VS,lv=st.lv,to=XK(st.open?st.v.a:st.v.b);if(!to)return;st.busy=true;
-  const t0=performance.now(),from=st.open?1:0,dest=1-from,D=(lv.LV.dur||3)*1000,pl=lv.roots[1]&&lv.roots[1][1];if(pl&&dest===0)pl.visible=true;
-  const V=__SR.V,bx=()=>{V.obj.updateMatrixWorld(true);const b=new THREE.Box3();V.obj.traverseVisible(m=>{if(m.isMesh){if(!m.geometry.boundingBox)m.geometry.computeBoundingBox();b.union(m.geometry.boundingBox.clone().applyMatrix4(m.matrixWorld));}});return b;};
-  const b0=bx(),r0=Math.max(.2,b0.getSize(new THREE.Vector3()).length()/2),d0=V.C.position.distanceTo(V.ctl.target);if(!st.dref)st.dref=d0/r0;let tail=0;
-  /* l'inquadratura segue il veicolo mentre cambia forma, così resta sempre tutto visibile */
-  const X0=XK(st.v.a)||{},piv=()=>{let sp=null;V.obj.traverse(m=>{if(!sp&&m.userData&&m.userData.seatP){const q=m.userData.seatP;sp=m.localToWorld(new THREE.Vector3(q.x,q.y,q.z));}});if(sp&&X0.pv)sp.add(new THREE.Vector3(X0.pv.x,X0.pv.y,X0.pv.z));return sp;};   /* se il veicolo ha una seduta il centro resta quello dello showroom (STYCAR: subito dietro il sedile) */
-  const fit=()=>{const b=bx();if(b.isEmpty())return;const c=piv()||b.getCenter(new THREE.Vector3()),r=Math.max(.2,b.getSize(new THREE.Vector3()).length()/2),dir=V.C.position.clone().sub(V.ctl.target).normalize(),dc=V.C.position.distanceTo(V.ctl.target),dd=st.dref*r*(st.v.n==='STYCAR'&&dest===1?.7/.65:1);
-   V.ctl.target.lerp(c,.12);V.C.position.copy(V.ctl.target).addScaledVector(dir,dc+(dd-dc)*.12);V.ctl.minDistance=Math.min(V.ctl.minDistance,dd*.5);V.ctl.maxDistance=Math.max(V.ctl.maxDistance,dd*2.5);};
-  /* zoom in un solo movimento: si misura subito la forma finale e la distanza scorre dolcemente dall'inizio alla fine */
-  lv.LV.set(dest);lv.sync();const bE=bx(),rE=Math.max(.2,bE.getSize(new THREE.Vector3()).length()/2);lv.LV.set(from);lv.sync();
-  const dS=V.C.position.distanceTo(V.ctl.target),ddE=st.dref*rE*(st.v.n==='STYCAR'&&dest===1?.7/.65:1),dE=dS+(ddE-dS)*(st.v.n==='STYCAR'?.65:1),pS=V.ctl.target.clone();
-  const fit1=k=>{const e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2,c=piv()||bx().getCenter(new THREE.Vector3()),dir=V.C.position.clone().sub(V.ctl.target).normalize();V.ctl.target.copy(pS).lerp(c,e);V.C.position.copy(V.ctl.target).addScaledVector(dir,dS+(dE-dS)*e);V.ctl.minDistance=Math.min(V.ctl.minDistance,dE*.5);V.ctl.maxDistance=Math.max(V.ctl.maxDistance,dE*2.5);};
-  const step=()=>{if(st.dead)return;const k=Math.min(1,(performance.now()-t0)/D),t=from+(dest-from)*k;lv.LV.set(t);lv.sync();if(pl&&st.v.n==='STYKE')pl.visible=!(dest===1&&k>=1);fit1(k);
-   if(k<1||tail++<40)requestAnimationFrame(step);if(k>=1&&tail===1){st.open=!st.open;st.busy=false;__SR.noView=true;__SR.show({ds:to.ds});__SR.noView=false;vHint();}};requestAnimationFrame(step);};   /* stessa durata e stesse fasi della trasformazione nel gioco */
+  const V=__SR.V;if(V){if(!window.__CBG)window.__CBG=window.__COTTOBG();V.dim.style.background=IVO;V.hint.style.color='#f1e8d6';V.dim.style.pointerEvents='auto';V.dim.onclick=e=>{if(e.target===V.dim)vClose();};}{let b=document.getElementById('vT');if(!b){b=document.createElement('button');b.id='vT';b.textContent='Trasforma';b.style.cssText='position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:45;padding:12px 26px;border-radius:999px;border:1px solid #b9a27f;background:rgba(14,15,17,.85);color:#efe3cb;font:600 14px StyOrb,Helvetica,sans-serif;letter-spacing:.14em;cursor:pointer';b.onclick=e=>{e.stopPropagation();vMorph();};document.body.appendChild(b);}b.style.display=(matchMedia('(pointer:coarse)').matches?'block':'none');}   /* su smartphone: pulsante per trasformare (al posto di T o del tasto destro) */if(!window.__VRC){window.__VRC=1;addEventListener('contextmenu',e=>{if(!VS)return;e.preventDefault();vMorph();},true);}   /* tasto destro: trasforma, come T */const ds=document.getElementById('srDS');if(ds)ds.style.pointerEvents='auto';};   /* il datasheet trattiene i clic: cliccandoci sopra la scheda resta aperta */   /* dietro la scheda: avorio pieno, nient'altro */
+ const vClose=()=>{if(!VS)return;const st=VS;VS=null;st.dead=true;{const b=document.getElementById('vT');if(b)b.style.display='none';}{const ds=document.getElementById('srDS');if(ds)ds.style.pointerEvents='none';}if(st.lv)try{st.lv.LV.load(st.lv.sv);}catch(e){}__SR.hide();const V=__SR.V;if(V){V.hint.style.color='#d8cdb6';V.dim.style.pointerEvents='none';V.dim.onclick=null;setTimeout(()=>{if(!VS)V.dim.style.background='rgba(6,7,9,.6)';},350);}};
+ const vMorph=()=>{if(!VS||!VS.lv)return;const st=VS,lv=st.lv;
+  /* T o tasto destro: avvia la trasformazione; ripremendo durante l'animazione torna subito indietro dal punto in cui è */
+  if(st.t==null)st.t=st.open?1:0;st.tgt=st.busy?1-st.tgt:(st.t>=.5?0:1);if(st.busy)return;st.busy=true;
+  const D=(lv.LV.dur||3)*1000,pl=lv.roots[1]&&lv.roots[1][1],V=__SR.V;
+  const bx=()=>{V.obj.updateMatrixWorld(true);const b=new THREE.Box3();V.obj.traverseVisible(m=>{if(m.isMesh){if(!m.geometry.boundingBox)m.geometry.computeBoundingBox();b.union(m.geometry.boundingBox.clone().applyMatrix4(m.matrixWorld));}});return b;};
+  const X0=XK(st.v.a)||{},piv=()=>{let sp=null;V.obj.traverse(m=>{if(!sp&&m.userData&&m.userData.seatP){const q=m.userData.seatP;sp=m.localToWorld(new THREE.Vector3(q.x,q.y,q.z));}});if(sp&&X0.pv)sp.add(new THREE.Vector3(X0.pv.x,X0.pv.y,X0.pv.z));return sp;};   /* STYCAR: centro sempre dietro il sedile */
+  if(st.dA==null){const rad=()=>Math.max(.2,bx().getSize(new THREE.Vector3()).length()/2),t0=st.t;lv.LV.set(0);lv.sync();const r0=rad();lv.LV.set(1);lv.sync();const r1=rad();lv.LV.set(t0);lv.sync();
+   const dc=V.C.position.distanceTo(V.ctl.target),dref=dc/(t0?r1:r0);st.dA=dref*r0;const raw=dref*r1*(st.v.n==='STYCAR'?.7/.65:1);st.dB=st.dA+(raw-st.dA)*(st.v.n==='STYCAR'?.65:1);if(t0)st.dB=dc;}   /* distanze per le due forme, misurate una volta */
+  let lt=performance.now();
+  const step=now=>{if(st.dead)return;const dt=Math.min(64,now-lt);lt=now;const s=st.tgt>st.t?1:-1;st.t=Math.max(0,Math.min(1,st.t+s*dt/D));const t=st.t;lv.LV.set(t);lv.sync();if(pl&&st.v.n==='STYKE')pl.visible=t<1;
+   const e=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2,c=piv()||bx().getCenter(new THREE.Vector3()),dir=V.C.position.clone().sub(V.ctl.target).normalize(),dd=st.dA+(st.dB-st.dA)*e;
+   V.ctl.target.lerp(c,.15);V.C.position.copy(V.ctl.target).addScaledVector(dir,dd);V.ctl.minDistance=Math.min(V.ctl.minDistance,dd*.5);V.ctl.maxDistance=Math.max(V.ctl.maxDistance,dd*2.5);
+   if(t!==st.tgt){requestAnimationFrame(step);return;}
+   st.busy=false;const op=t===1;if(op!==st.open){st.open=op;const to=XK(op?st.v.b:st.v.a);if(to){__SR.noView=true;__SR.show({ds:to.ds});__SR.noView=false;vHint();}}};
+  requestAnimationFrame(step);};   /* stessa durata e stesse fasi della trasformazione nel gioco */
  addEventListener('keydown',e=>{if(!VS||!document.getElementById('pick'))return;e.preventDefault();e.stopImmediatePropagation();if(e.repeat)return;
   if(e.code==='KeyH')vClose();else if(e.code==='KeyT')vMorph();},true);   /* mentre la scheda è aperta i tasti servono solo a lei */
  const kd=e=>{if(pk.classList.contains('out'))return;if(!pk.classList.contains('ready')){e.preventDefault();return;}   /* un tasto durante l'insegna salta l'introduzione */const n=+e.key;let used=true;
