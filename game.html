@@ -3408,7 +3408,7 @@ function buildShowroom(){if(SR.built)return;SR.built=true;
   /* esposizione in circolo (da sinistra guardando dall'ingresso), musi verso il centro: zaino, monopattino, STYKE moto, STYKE eVTOL, STYCAR road, STYCAR volo (l'ingresso resta libero) */
   const CC={x:0,z:0},RC=7.2;
   const ring=[
-    {k:'pkB',r:1.0,col:.9,center:true,fwd:'+z',zm:1.18,pl:['STYPACK','BACKPACK MODE'],make:snapPack},
+    {k:'pkB',r:1.0,col:.9,center:true,fwd:'+z',zm:1.45,pl:['STYPACK','BACKPACK MODE'],make:snapPack},
     {k:'pkS',r:1.4,center:true,fwd:'+z',zm:1.18,pl:['STYPACK','SCOOTER MODE'],make:snapScooter},
     {k:'skR',r:2.1,fwd:'+x',pl:['STYKE','DRIVE MODE'],make:()=>window.__STYKESNAP&&window.__STYKESNAP(),view:()=>window.__STYKESNAP&&window.__STYKESNAP(true)},
     {k:'skF',r:3.1,fwd:'+x',pl:['STYKE','FLIGHT MODE'],make:()=>window.__STYKESNAP2&&window.__STYKESNAP2(.6),view:()=>window.__STYKESNAP2&&window.__STYKESNAP2(.6,true)},
@@ -4207,7 +4207,7 @@ var PNAME='Styman';
   const bx=()=>{V.obj.updateMatrixWorld(true);const b=new THREE.Box3();V.obj.traverseVisible(m=>{if(m.isMesh){if(!m.geometry.boundingBox)m.geometry.computeBoundingBox();b.union(m.geometry.boundingBox.clone().applyMatrix4(m.matrixWorld));}});return b;};
   const X0=XK(st.v.a)||{},piv=()=>{let sp=null;V.obj.traverse(m=>{if(!sp&&m.userData&&m.userData.seatP){const q=m.userData.seatP;sp=m.localToWorld(new THREE.Vector3(q.x,q.y,q.z));}});if(sp&&X0.pv)sp.add(new THREE.Vector3(X0.pv.x,X0.pv.y,X0.pv.z));return sp;};   /* STYCAR: centro sempre dietro il sedile */
   if(st.dA==null){const rad=()=>Math.max(.2,bx().getSize(new THREE.Vector3()).length()/2),t0=st.t;lv.LV.set(0);lv.sync();const r0=rad();lv.LV.set(1);lv.sync();const r1=rad();lv.LV.set(t0);lv.sync();
-   const dc=V.C.position.distanceTo(V.ctl.target),dref=dc/(t0?r1:r0);st.dA=dref*r0;const raw=dref*r1*(st.v.n==='STYCAR'?.7/.65:1);st.dB=st.dA+(raw-st.dA)*(st.v.n==='STYCAR'?.65:1);if(t0)st.dB=dc;}   /* distanze per le due forme, misurate una volta */
+   const dc=V.C.position.distanceTo(V.ctl.target),dref=dc/(t0?r1:r0);st.dA=dref*r0;const zA=(XK(st.v.a)||{}).zm||1,zB=(XK(st.v.b)||{}).zm||1,raw=dref*r1*(st.v.n==='STYCAR'?.7/.65:zB/zA);st.dB=st.dA+(raw-st.dA)*(st.v.n==='STYCAR'?.65:1);if(t0)st.dB=dc;}   /* distanze per le due forme, misurate una volta */
   let lt=performance.now();
   const step=now=>{if(st.dead)return;const dt=Math.min(64,now-lt);lt=now;const s=st.tgt>st.t?1:-1;st.t=Math.max(0,Math.min(1,st.t+s*dt/D));const t=st.t;lv.LV.set(t);lv.sync();if(pl&&st.v.n==='STYKE')pl.visible=t<1;
    const e=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2,c=piv()||bx().getCenter(new THREE.Vector3()),dir=V.C.position.clone().sub(V.ctl.target).normalize(),dd=st.dA+(st.dB-st.dA)*e;
