@@ -136,6 +136,9 @@ kbd{display:inline-block;min-width:18px;padding:1px 5px;border-radius:5px;backgr
 #pick .pc{opacity:1;background:#121316;filter:brightness(.45) saturate(.75);transition:transform .5s cubic-bezier(.2,.8,.2,1),filter .5s,box-shadow .5s,border-color .5s}
 #pick .pc.on{filter:none}
 #pick .arr{display:flex;align-items:center;justify-content:center;padding:0;line-height:0;color:#fff}#pick .arr svg{display:block}   /* frecce disegnate, perfettamente al centro del cerchio */
+#home{position:fixed;top:max(14px,env(safe-area-inset-top));left:max(16px,env(safe-area-inset-left));width:44px;height:44px;padding:0;display:grid;place-items:center;border-radius:12px;background:rgba(14,18,24,.64);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);z-index:100;border:0;cursor:pointer;color:#fff}
+#home svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+@media (max-height:540px){#home{top:max(10px,env(safe-area-inset-top));left:max(10px,env(safe-area-inset-left))}}
 </style>
 </head>
 <body>
@@ -144,7 +147,7 @@ kbd{display:inline-block;min-width:18px;padding:1px 5px;border-radius:5px;backgr
 <div class="hud glass"><div class="m" id="hm">A piedi</div><div class="v" id="hv">0 km/h</div><div class="r"><span id="ha"></span><span id="hx"></span></div><div class="r bt" id="hbt" style="display:none"><span class="bico" id="hbi2"><i></i><i></i><i></i><i></i><i></i></span><span id="hbtx"></span></div><div class="bar" id="hb" hidden><i id="hbi"></i></div></div>
 <div id="prompt" class="glass"></div>
 <div id="msg" class="glass"></div>
-<button id="fs" aria-label="Schermo intero" aria-pressed="false" title="Schermo intero"><svg viewBox="0 0 24 24"><path id="fsI" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+<button id="home" aria-label="Schermata iniziale" title="Schermata iniziale (H)"><svg viewBox="0 0 24 24"><path d="M4 11.2 12 4.5l8 6.7M6.5 9.6V19.5h4v-5.2h3v5.2h4V9.6"/></svg></button><button id="fs" aria-label="Schermo intero" aria-pressed="false" title="Schermo intero"><svg viewBox="0 0 24 24"><path id="fsI" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
 <div class="joy" id="joyL"><i></i></div><div class="joy" id="joyR"><i></i></div>
 <div id="tb"><button data-k="Space" id="bJ">Salta</button><button data-k="KeyT" id="bE">Monopattino</button><button data-k="KeyG" id="bG" hidden>Lascia zaino</button><button id="bRs" onclick="window.__TOPICK&&window.__TOPICK()">Schermata iniziale</button><button data-k="KeyF" id="bF">Sali</button><button data-k="KeyB" id="bB">Bagagliaio</button><button data-k="KeyY" id="bY" hidden>Follow me</button><button data-k="KeyT" id="bT">Trasforma</button><button data-k="KeyR" id="bR">Rientro</button><button data-k="Space" id="bS">Freno</button><button data-k="ShiftLeft">Turbo</button></div>
 
@@ -3389,8 +3392,8 @@ function buildShowroom(){if(SR.built)return;SR.built=true;
   /* esposizione in circolo (da sinistra guardando dall'ingresso), musi verso il centro: zaino, monopattino, STYKE moto, STYKE eVTOL, STYCAR road, STYCAR volo (l'ingresso resta libero) */
   const CC={x:0,z:0},RC=7.2;
   const ring=[
-    {k:'pkB',r:1.0,col:.9,center:true,fwd:'+z',pl:['STYPACK','BACKPACK MODE'],make:snapPack},
-    {k:'pkS',r:1.4,center:true,fwd:'+z',pl:['STYPACK','SCOOTER MODE'],make:snapScooter},
+    {k:'pkB',r:1.0,col:.9,center:true,fwd:'+z',zm:1.18,pl:['STYPACK','BACKPACK MODE'],make:snapPack},
+    {k:'pkS',r:1.4,center:true,fwd:'+z',zm:1.18,pl:['STYPACK','SCOOTER MODE'],make:snapScooter},
     {k:'skR',r:2.1,fwd:'+x',pl:['STYKE','DRIVE MODE'],make:()=>window.__STYKESNAP&&window.__STYKESNAP(),view:()=>window.__STYKESNAP&&window.__STYKESNAP(true)},
     {k:'skF',r:3.1,fwd:'+x',pl:['STYKE','FLIGHT MODE'],make:()=>window.__STYKESNAP2&&window.__STYKESNAP2(.6),view:()=>window.__STYKESNAP2&&window.__STYKESNAP2(.6,true)},
     {k:'carR',r:2.6,fwd:'+x',pv:{x:-.62,y:.3,z:0},zm:.66,pl:['STYCAR','DRIVE MODE'],make:()=>window.__CARSNAP&&window.__CARSNAP(0).obj},
@@ -3488,7 +3491,7 @@ SR.viewShow=p=>{const X=(SR.ex||[]).find(x=>x.ds===p.ds);if(!X||!X.h)return;
   const sz=bb.getSize(new THREE.Vector3());let c=bb.getCenter(new THREE.Vector3());
   {let sp=null;o.traverse(m=>{if(!sp&&m.userData&&m.userData.seatP){const q=m.userData.seatP;sp=m.localToWorld(new THREE.Vector3(q.x,q.y,q.z));}});if(sp){c=sp;if(X.pv)c.add(new THREE.Vector3(X.pv.x,X.pv.y,X.pv.z));}}   /* STYCAR: centro dietro lo schienale */   /* centro di rotazione: il centro della seduta (se il veicolo ne ha una) */
   o.position.sub(c);const w=new THREE.Group();w.add(o);V.S.add(w);V.obj=w;
-  V.fitR=0;if(p.fit){const q=new THREE.Vector3();for(let k=0;k<8;k++){q.set(k&1?bb.max.x:bb.min.x,k&2?bb.max.y:bb.min.y,k&4?bb.max.z:bb.min.z);V.fitR=Math.max(V.fitR,q.distanceTo(c));}V.fitR*=.92*(X.zm?.65:1);}V.fitA=0;   /* schede della schermata iniziale: centro nel mezzo del veicolo e distanza che lo contiene sempre tutto */
+  V.fitR=0;if(p.fit){const q=new THREE.Vector3();for(let k=0;k<8;k++){q.set(k&1?bb.max.x:bb.min.x,k&2?bb.max.y:bb.min.y,k&4?bb.max.z:bb.min.z);V.fitR=Math.max(V.fitR,q.distanceTo(c));}V.fitR*=.92*((X.zm&&X.zm<1?.65:(X.zm||1)));}V.fitA=0;   /* schede della schermata iniziale: centro nel mezzo del veicolo e distanza che lo contiene sempre tutto */
   const rad=Math.max(sz.x,sz.y,sz.z)*.62;V.ctl.target.set(0,0,0);{const zf=X.zm||1;V.C.position.set(rad*2.7*zf,rad*1.35*zf,rad*3.2*zf);}   /* STYCAR: inquadratura iniziale più vicina */V.PAN.x=V.PAN.y=0;V.ctl.minDistance=rad*.7;V.ctl.maxDistance=rad*8;V.ctl.autoRotate=true;V.ctl.update();
   V.dim.style.opacity='1';V.cv.style.opacity='1';V.cv.style.pointerEvents='auto';V.hint.style.opacity='1';V.on=true;
   const loop=()=>{if(!V.on)return;const r=V.cv.getBoundingClientRect();const pw=Math.max(1,r.width|0),ph=Math.max(1,r.height|0);if(V.cv.width!==Math.round(pw*V.R.getPixelRatio())||V.cv.height!==Math.round(ph*V.R.getPixelRatio())){V.R.setSize(pw,ph,false);V.C.aspect=pw/ph;V.C.updateProjectionMatrix();}
@@ -4201,5 +4204,7 @@ var PNAME='Styman';
 requestAnimationFrame(frame);
 window.__camera=camera;window.__THREE=THREE;window.__renderer=renderer;window.__sim=(n,dt=.05)=>{for(let k=0;k<n;k++)step(dt);};window.__keys=keys;window.__PRESS=PRESS;window.__VEH=VEH;window.__CAM=CAM;
 </script>
+<script>/* la casetta in alto a sinistra fa esattamente quello che fa il tasto H */
+document.getElementById('home').addEventListener('click',e=>{e.stopPropagation();e.currentTarget.blur();const o={code:'KeyH',key:'h',bubbles:true,cancelable:true};dispatchEvent(new KeyboardEvent('keydown',o));setTimeout(()=>dispatchEvent(new KeyboardEvent('keyup',o)),60);});</script>
 </body>
 </html>
