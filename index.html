@@ -9,8 +9,16 @@
 <!-- il gioco gira dentro questa pagina: ricaricandolo (ESC / Schermata iniziale) lo schermo intero resta attivo -->
 <iframe id="game" src="game.html" title="Styman Industries" allow="fullscreen; autoplay; gamepad; xr-spatial-tracking" allowfullscreen></iframe>
 <script>
-const g=document.getElementById('game');const fo=()=>{try{g.contentWindow.focus();}catch(e){}};
-g.addEventListener('load',fo);addEventListener('focus',fo);addEventListener('pointerdown',fo);
-addEventListener('keydown',e=>{fo();});
+/* schermata iniziale istantanea: mentre si gioca, una seconda copia del gioco si carica di nascosto e resta ferma sulla schermata iniziale; premendo H o la casetta si passa subito a quella */
+let cur=document.getElementById('game'),nxt=null,nxtOk=false,tmr=0;
+const fo=()=>{try{cur.contentWindow.focus();}catch(e){}};
+cur.addEventListener('load',fo);addEventListener('focus',fo);addEventListener('pointerdown',fo);addEventListener('keydown',fo);
+const lowMem=()=>navigator.deviceMemory&&navigator.deviceMemory<4;
+const pre=()=>{if(nxt||lowMem())return;nxtOk=false;nxt=document.createElement('iframe');nxt.src='game.html';nxt.title='Styman Industries';nxt.setAttribute('allow',cur.getAttribute('allow'));nxt.allowFullscreen=true;nxt.dataset.pre='1';nxt.tabIndex=-1;
+  nxt.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;display:block;background:#000;opacity:0;pointer-events:none;z-index:0';cur.style.zIndex='1';document.body.appendChild(nxt);};
+addEventListener('message',e=>{if(e.data==='styStart'&&e.source===cur.contentWindow){clearTimeout(tmr);tmr=setTimeout(pre,2500);}
+  else if(e.data==='styReady'&&nxt&&e.source===nxt.contentWindow)nxtOk=true;});
+window.__STYSWAP=()=>{if(!nxt||!nxtOk)return false;const n=nxt;nxt=null;nxtOk=false;n.removeAttribute('data-pre');n.removeAttribute('tabindex');n.id='game';n.style.zIndex='2';n.style.pointerEvents='auto';n.style.transition='opacity .3s ease';requestAnimationFrame(()=>{n.style.opacity='1';});
+  const old=cur;cur=n;setTimeout(()=>{old.remove();},350);try{n.contentWindow.postMessage('styFocus','*');n.contentWindow.focus();}catch(e){}return true;};
 </script>
 </body></html>
