@@ -270,7 +270,8 @@ const SKYU={sd:{value:SUNDIR},zen:{value:new THREE.Vector3(.105,.30,.72)},mid:{v
  scene.environment=pmrem.fromScene(envScene,0.02).texture;scene.environmentIntensity=.8;
  /* luce ambiente fotografica: panorama HDR reale (campo San Giuseppe, Venezia, da Poly Haven, CC0) per riflessi e luce diffusa del cielo, delle facciate e del selciato.
     Il sole del panorama è tagliato: la luce diretta resta quella del sole della scena, con le ombre; il panorama è ruotato perché il suo sole coincida con quello della scena */
- window.__HDRP=fetch('env.hdr').then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(buf=>{const u8=new Uint8Array(buf);const d=new RGBELoader().parse(u8.buffer);
+ window.__BIN=(bin,txt)=>fetch(bin).then(r=>{if(!r.ok)throw 0;const ct=r.headers.get('content-type')||'';if(/text\/html/.test(ct))throw 0;return r.arrayBuffer();}).catch(()=>fetch(txt).then(r=>r.ok?r.text():Promise.reject(r.status)).then(b=>{const s=atob(b.trim()),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u.buffer;}));   /* file binario (più leggero); se non è servito si usa la copia in testo */
+ window.__HDRP=window.__BIN('env.hdr','env-hdr.txt').then(buf=>{const u8=new Uint8Array(buf);const d=new RGBELoader().parse(u8.buffer);
    const tex=new THREE.DataTexture(d.data,d.width,d.height,THREE.RGBAFormat,d.type);tex.colorSpace=THREE.LinearSRGBColorSpace;tex.flipY=true;tex.magFilter=tex.minFilter=THREE.LinearFilter;tex.needsUpdate=true;try{tex.mapping=THREE.EquirectangularReflectionMapping;const es=new THREE.Scene(),u=.5996,azH=Math.atan2(Math.sin(2*Math.PI*u),-Math.cos(2*Math.PI*u)),azS=Math.atan2(SUNDIR.z,SUNDIR.x);
    const sp=new THREE.Mesh(new THREE.SphereGeometry(100,64,32),new THREE.MeshBasicMaterial({map:tex,side:THREE.BackSide}));sp.rotation.y=azH-azS;es.add(sp);
    const old=scene.environment;scene.environment=pmrem.fromScene(es,0).texture;scene.environmentIntensity=.9;old&&old.dispose();tex.dispose();sp.geometry.dispose();window.__ENVHDR=1;window.__PCSCHED&&window.__PCSCHED();}catch(e){console.warn('hdr',e);}}).catch(()=>{});}   /* panorama in base64 (file .txt servibile) */
@@ -4030,7 +4031,7 @@ function realApply(){if(!REALT.ok)return;const R=ENV.REAL||{},mats=new Set();sce
 if(!MINI){const spots=ENV.TREESPOTS||[],plant=(mk)=>{const R=new THREE.Group();R.name='alberi';scene.add(R);spots.forEach(([x,z],i)=>{const o=mk(R);R.add(o);o.position.set(x,.6,z);o.rotation.y=(i*2.399)%(2*PI);const s=.92+((i*37)%11)/55;o.scale.setScalar(s);});};
  const ld=new GLTFLoader();
  const ldOk=gl=>{try{const M=gl.scene;M.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;const m=o.material;if(m.alphaTest>0){m.alphaToCoverage=true;m.side=THREE.DoubleSide;}m.envMapIntensity=.8;}});plant(()=>M.clone());}catch(e){console.warn('alberi',e);}};const ldErr=(e)=>{console.warn('alberi load',e);plant(R=>{const g=ENV.treeFallback(R);g.position.y=-.6;const w=new THREE.Group();R.add(w);w.add(g);return w;});};
- fetch('models/tree.glb').then(r=>r.ok?r.arrayBuffer():Promise.reject(r.status)).then(buf=>{ld.parse(buf,'',ldOk,ldErr);}).catch(ldErr);}
+ window.__BIN('models/tree.glb','models/tree.txt').then(buf=>{ld.parse(buf,'',ldOk,ldErr);}).catch(ldErr);}
 /* arredi e tetti (panchine, fioriere, fontana, cordoli, lampioni, paletti, tegole): materiali scansionati con coordinate di texture proiettate in metri reali,
    così la grana del legno, la pietra e i coppi hanno la stessa scala su ogni oggetto, anche su quelli fusi insieme */
 function boxUV(o,tile){const g=o.geometry;if(!g||!g.attributes.position||!g.attributes.normal||g.userData.buv)return;g.userData.buv=1;o.updateWorldMatrix(true,false);
@@ -4043,7 +4044,7 @@ function propApply(){const PM=ENV.PROPM;if(!PM||!REALT.ok||REALT.done.has('props
   const by=new Map(cfg.map(c=>[c[0],c]));scene.traverse(o=>{if(!o.isMesh||o.isInstancedMesh)return;const c=by.get(o.material);if(c)boxUV(o,c[2]);});
   for(const [m,k,,col,useD] of cfg){if(useD){m.map=realTex(k+'_d',null,one);m.color.set(col);}m.normalMap=realTex(k+'_n',null,one);m.roughnessMap=realTex(k+'_a',null,one);m.aoMap=realTex(k+'_a',null,one);m.aoMapIntensity=.85;m.roughness=k==='irn'?.9:1;m.needsUpdate=true;}}
 /* alberi dei viali: versione leggera dello stesso albero scansionato, disegnata in un unico passaggio per tutti (istanze). Sui dispositivi touch restano quelli stilizzati */
-if(!TOUCH0&&!MINI){const ST=ENV.STREES;if(ST&&ST.list.length)fetch('models/treel.glb').then(r=>r.ok?r.arrayBuffer():Promise.reject(r.status)).then(buf=>{const u=new Uint8Array(buf);
+if(!TOUCH0&&!MINI){const ST=ENV.STREES;if(ST&&ST.list.length)window.__BIN('models/treel.glb','models/treel.txt').then(buf=>{const u=new Uint8Array(buf);
   new GLTFLoader().parse(u.buffer,'',gl=>{const L=ST.list,o=new THREE.Object3D(),parts=[];gl.scene.updateMatrixWorld(true);gl.scene.traverse(c=>{if(c.isMesh)parts.push(c);});
     for(const c of parts){const im=new THREE.InstancedMesh(c.geometry,c.material,L.length);if(c.material.alphaTest>0){c.material.alphaToCoverage=true;}im.castShadow=true;im.receiveShadow=true;
       L.forEach(([x,z,sc],i)=>{o.position.set(x,0,z);o.rotation.set(0,(i*2.399)%(2*PI),0);o.scale.setScalar(.95*sc+.1);o.updateMatrix();o.matrix.multiply(c.matrixWorld);im.setMatrixAt(i,o.matrix);});
