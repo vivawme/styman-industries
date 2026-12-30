@@ -540,7 +540,7 @@ const plinthM=new THREE.MeshStandardMaterial({color:0x8d8579,roughness:.95}),sto
  // pareti laterali
  const wl=ZI1-ZI0+TH*2,wz=(ZI0+ZI1)/2;
  /* niente pareti laterali: resta solo la tettoia, retta da due pilastrini sottili sul davanti */
- for(const x of[XI0-TH+.06,XI1+TH-.06]){G.W.push(box(.12,H,.12,trim,x,H/2,ZI0-TH+.06));nc(x-.06,x+.06,ZI0-TH,ZI0-TH+.12,H+.2);}
+ for(const x of[XI0-TH+.06,XI1+TH-.06])for(const z of[ZI0-TH+.06,ZI1-.18]){G.W.push(box(.12,H,.12,trim,x,H/2,z));nc(x-.06,x+.06,z-.06,z+.06,H+.2);}   /* quattro pilastrini: davanti e in fondo contro il muro */
  // fronte: due spalle e architrave, apertura di 4 m
  const DX0=XI0,DX1=XI1;   /* apertura a tutta larghezza: su entrambi i lati resta solo lo spigolo d'angolo, come davanti alla STYKE */   /* senza il pezzo di muro davanti alla STYKE: resta solo lo spigolo d'angolo */   /* apertura larga: escono tutti e tre i veicoli */
     /* fronte aperto: niente spalle né architrave */
@@ -2491,6 +2491,10 @@ const api={id:'styke',name:'STYKE',occ:false,door:0,dist:6.5,obj:P,
   window.__FONTP=Promise.all([F7.load(),F5.load()]).then(fs=>{for(const f of fs)document.fonts.add(f);draw('StyOrb, Helvetica, sans-serif');tx.needsUpdate=true;}).catch(()=>{});}catch(e){}
  const g=new THREE.Group();g.scale.setScalar(.55);g.position.set((ENV.GB.XI0+ENV.GB.XI1)/2,ENV.GB.H+.22+Hh*.55/2+.02,ENV.GB.ZI0-.25-.12);g.rotation.y=PI;   /* insegna più piccola, montata in piedi al centro sul bordo anteriore della tettoia, verso la strada */scene.add(g);
  const back=new THREE.Mesh(new THREE.BoxGeometry(W+.06,Hh+.06,.05),new THREE.MeshStandardMaterial({color:0x0c0d0e,metalness:.4,roughness:.5}));back.position.z=-.01;back.castShadow=true;g.add(back);
+ {const sm=new THREE.MeshStandardMaterial({color:0x2a2d30,metalness:.7,roughness:.4}),V3=THREE.Vector3;   /* puntoni obliqui dietro l'insegna, fissati alla tettoia */
+  const bar=(a,b,r)=>{const d=new V3().subVectors(b,a),m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,d.length(),10),sm);m.position.copy(a).addScaledVector(d,.5);m.quaternion.setFromUnitVectors(new V3(0,1,0),d.normalize());m.castShadow=true;g.add(m);};
+  const yb=-Hh/2-.04;for(const x of[-W*.36,W*.36]){bar(new V3(x,Hh*.32,-.04),new V3(x,yb,-1.05),.022);bar(new V3(x,yb+.02,-.04),new V3(x,yb+.02,-1.08),.018);
+   const pl=new THREE.Mesh(new THREE.BoxGeometry(.12,.02,.12),sm);pl.position.set(x,yb,-1.05);g.add(pl);}}
  const face=new THREE.Mesh(new THREE.PlaneGeometry(W,Hh),new THREE.MeshStandardMaterial({map:tx,emissive:0xffffff,emissiveMap:tx,emissiveIntensity:.18,roughness:.45,metalness:.2}));face.position.z=.017;g.add(face);
  for(const s of[-1,1])for(const v of[-1,1]){const b=new THREE.Mesh(new THREE.CylinderGeometry(.018,.018,.04,12),new THREE.MeshStandardMaterial({color:0xb9a27f,metalness:.8,roughness:.3}));b.rotation.x=PI/2;b.position.set(s*(W/2-.07),v*(Hh/2-.07),.03);g.add(b);}}   /* viti champagne */
 pose();
@@ -3026,7 +3030,7 @@ let mode='foot',cur=null,wait=null;const TRF={t:0,p0:V(),q0:new THREE.Quaternion
 function collideSty(p,r,y=0){let hit=collideCols(p,r,y);{const Q=window.__SR;if(Q&&Q.in&&Q.RR){const dx=p.x-Q.x,dz=p.z-Q.z,d=Math.hypot(dx,dz),m=Q.RR-.3-r-(dz>0&&Math.abs(dx)>.62?Q.portal(Math.abs(dx),1):0);if(d>m){p.x=Q.x+dx/d*m;p.z=Q.z+dz/d*m;hit=true;}}}{const C=window.__SR&&window.__SR.in&&window.__SR.circ;if(C)for(const c of C){const dx=p.x-c.x,dz=p.z-c.z,d=Math.hypot(dx,dz),m=c.r+r;if(d<m&&d>1e-6){p.x=c.x+dx/d*m;p.z=c.z+dz/d*m;hit=true;}}}for(const v of VEH)if(v.push(p,r))hit=true;if(islClamp(p,.75))hit=true;p.x=clamp(p.x,-950,950);p.z=clamp(p.z,-950,950);return hit;}
 /* zaino-monopattino come gadget separato: parte parcheggiato accanto al SUV; Styman lo indossa toccandolo e lo lascia con G */
 let WORN=false,PARKB=false,PLOCK=false;const PARK=new THREE.Group();scene.add(PARK);PARK.position.set(-40.1,0,-12.9);PARK.rotation.y=0;   /* in garage, appeso alla parete per la maniglia in cima, schiena contro il muro */
-const PARK_SHELF=1.05,HOOK={x:-41.45,z:-12.8,ry:0};const HOME_CAR_X=-40.1;   /* parete laterale sinistra, dove prima stava la STYCRAFT */const nearHook=()=>WORN&&S.state==='walk'&&mode==='foot'&&Math.hypot(root.position.x-HOOK.x,root.position.z-HOOK.z)<1.6;let PARK_ONSHELF=true;
+const PARK_SHELF=1.05,HOOK={x:-40.45,z:-12.8,ry:0};const HOME_CAR_X=-40.1;   /* parete laterale sinistra, dove prima stava la STYCRAFT */const nearHook=()=>WORN&&S.state==='walk'&&mode==='foot'&&Math.hypot(root.position.x-HOOK.x,root.position.z-HOOK.z)<1.6;let PARK_ONSHELF=true;
 const packParts=()=>[frameP,straps];window.__PACKP=packParts;
 /* gancio a parete costruito sulla maniglia vera dello zaino appeso: il braccio esce dal muro e passa dentro l'arco della maniglia */
 function placeHook(){let h=null;PARK.traverse(o=>{if(o.name==='packHandle')h=o;});if(!h)return;const bb=new THREE.Box3().setFromObject(h),cx=(bb.min.x+bb.max.x)/2,cz=(bb.min.z+bb.max.z)/2,yA=bb.max.y-.016;
@@ -3037,7 +3041,7 @@ function buildPark(){root.updateMatrixWorld(true);const inv=new THREE.Matrix4().
   PARK.scale.setScalar(root.scale.x);
   PARK.updateMatrixWorld(true);const b=new THREE.Box3().setFromObject(PARK);PARK.position.y+=-b.min.y;PARK.traverse(o=>{if(o.isMesh)o.castShadow=true;});PARKB=true;
   PARK_GY=PARK.position.y;PARK.updateMatrixWorld(true);PARK_LB=new THREE.Box3().setFromObject(f).applyMatrix4(PARK.matrixWorld.clone().invert());
-  if(!HOOK.fit){HOOK.fit=1;const s=root.scale.x;HOOK.z=ENV.GB.ZI1-.12-.004-s*PARK_LB.max.z;HOOK.x=-41.45-s*(PARK_LB.min.x+PARK_LB.max.x)/2;   /* parete di fondo, accanto alla porta dello showroom */PARK.position.x=HOOK.x;PARK.position.z=HOOK.z;PARK.rotation.set(0,HOOK.ry,0);}   /* schiena dello zaino contro la parete laterale */   /* schiena dello zaino a filo della parete di fondo, centrato dietro la STYCAR */
+  if(!HOOK.fit){HOOK.fit=1;const s=root.scale.x;HOOK.z=ENV.GB.ZI1-.12-.004-s*PARK_LB.max.z;HOOK.x=-40.45-s*(PARK_LB.min.x+PARK_LB.max.x)/2;   /* parete di fondo, accanto alla porta dello showroom */PARK.position.x=HOOK.x;PARK.position.z=HOOK.z;PARK.rotation.set(0,HOOK.ry,0);}   /* schiena dello zaino contro la parete laterale */   /* schiena dello zaino a filo della parete di fondo, centrato dietro la STYCAR */
   if(PARK_ONSHELF){PARK.position.y+=PARK_SHELF;PARK_ONSHELF=false;PARK.updateMatrixWorld(true);placeHook();}PARK.updateMatrixWorld(true);}
 /* zaino nella STYCAR: Styman se lo toglie e lo ripone dietro il sedile; scendendo lo riprende */
 let PARK_GY=0,PARK_LB=null,CARPACK=false;
