@@ -151,6 +151,11 @@ kbd{display:inline-block;min-width:18px;padding:1px 5px;border-radius:5px;backgr
  #srDS>div[style*="26px"]{font-size:20px!important}#srDS>div[style*="padding:6px 0"]{padding:4px 0!important}
  #srCV{left:0!important;top:64px!important;width:100vw!important;height:calc(54vh - 84px)!important}#srHint{left:0!important;width:100vw!important;bottom:calc(46vh + 14px)!important}}
 @media (max-width:640px) and (orientation:portrait){#vT{bottom:calc(46vh + 40px)!important}}@media (max-height:540px) and (orientation:landscape){#vT{left:calc((100vw - min(44vw,360px) - 16px)/2)!important;bottom:28px!important;padding:8px 18px!important;font-size:12px!important}}
+/* smartphone in verticale: firma su due righe, titoli più piccoli, schede che stanno nello schermo, niente suggerimenti da tastiera */
+@media (max-width:640px) and (orientation:portrait){#pick .sig{white-space:normal!important;width:92vw;text-align:center;font-size:min(13vw,60px)!important;line-height:1.05!important;top:max(64px,8vh)!important}
+ #pick .wrap{padding-top:calc(max(64px,8vh) + min(26vw,126px) + 14px)!important}#pick h2{font-size:min(5.4vw,22px)!important;margin-bottom:10px!important;padding:0 10px}
+ #pick .wrap .stage{height:min(520px,calc(100vh - max(64px,8vh) - min(26vw,126px) - 150px))!important}#pick .pc{width:min(300px,64vw)}}
+@media (pointer:coarse){#pick .foot{display:none}}
 </style>
 </head>
 <body>
