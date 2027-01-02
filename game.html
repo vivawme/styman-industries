@@ -1868,7 +1868,7 @@ function retUpdate(dt,plane){
     TR.th=0;TR.roll*=.85;if(q>0){goal=0;RET.v=0;TR.v=0;return;}
     const c=Math.cos(TR.psi),rx=TR.x+c*RA,togo=(A.x-rx)*D,v=ramp(togo>.05?clampG(togo*1.1+.4,0,6):0,4);
     bike(v,kTo(rx+D*Math.max(4,v*1.2),ZR));
-    if(togo<=.05&&Math.abs(v)<.05){RET.st=2;RET.v=0;msg('Retromarcia nello Stysle…');}}
+    if(togo<=.05&&Math.abs(v)<.05){RET.st=2;RET.v=0;msg('Retromarcia nell’Isola…');}}
   else{/* retromarcia inseguendo la linea d'ingresso: dalla strada fino al posto, sterzando come un'auto */
     const fh={x:Math.cos(HOME.psi),z:-Math.sin(HOME.psi)},RH={x:HOME.x+fh.x*RA,z:HOME.z+fh.z*RA};   /* asse posteriore nella posizione finale */
     const c=Math.cos(TR.psi),s=Math.sin(TR.psi),rx=TR.x+c*RA,rz=TR.z-s*RA;
@@ -1876,7 +1876,7 @@ function retUpdate(dt,plane){
     const Ld=clampG(along*.45,1.6,4.5),gA=Math.max(0,along-Ld),gx=RH.x+fh.x*gA,gz=RH.z+fh.z*gA;
     const left=Math.hypot(rx-RH.x,rz-RH.z),v=ramp(along>.03?-clampG(left*.9+.25,0,2.8):0,2.5);
     bike(v,kTo(gx,gz));
-    if(along<=.03&&Math.abs(v)<.06){TR.x=HOME.x;TR.z=HOME.z;TR.psi=HOME.psi;TR.v=0;TR.steer=0;RET=null;msg('STYCAR parcheggiata nello Stysle');}}}
+    if(along<=.03&&Math.abs(v)<.06){TR.x=HOME.x;TR.z=HOME.z;TR.psi=HOME.psi;TR.v=0;TR.steer=0;RET=null;msg('STYCAR parcheggiata nell’Isola');}}}
 const seatQ=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),PI/2);
 function crash(t){msg(t);Object.assign(TR,{x:HOME.x,y:0,z:HOME.z,psi:HOME.psi,pitch:0,roll:0,v:0,th:0,steer:0,ground:true,vy:0,rot:0,rr:0,pr:0,yr:0,stall:false});TB.e=1;}
 function hitWorld(){const p={x:TR.x,z:TR.z};const h=collideCols(p,1.3,TR.y);if(h){TR.x=p.x;TR.z=p.z;}return h;}
@@ -1928,7 +1928,7 @@ const api={id:'stycar',name:'STYCAR',occ:false,door:0,dist:9.5,
   canEnter:p=>TR.ground&&Math.abs((TR.y||0)-p.y)<1&&Math.abs(TR.v)<.6&&!(q>0&&q<1)&&distOBB(p,TR,TR.psi,1.8,q>0?2.7:.8)<1.3,
   canExit:()=>TR.ground&&Math.abs(TR.v)<.8&&!(q>0&&q<1)&&!RET,
   reset(){Object.assign(TR,{x:HOME.x,y:RIDE,z:HOME.z,psi:HOME.psi,pitch:0,roll:0,v:0,th:0,steer:0,ground:true,dist:0,vy:0,rot:0,rr:0,pr:0,yr:0,stall:false,braking:false});q=0;goal=0;RET=null;TB.e=1;TB.on=false;TB.k=0;this.occ=false;this.door=0;},
-  goHome(){if(RET){msg('Rientro nello Stysle già in corso');return;}RET={st:0};TR.th=0;msg('STYCAR: rientro automatico nello Stysle…');},
+  goHome(){if(RET){msg('Rientro nell’Isola già in corso');return;}RET={st:0};TR.th=0;msg('STYCAR: rientro automatico nell’Isola…');},
   homing:()=>!!RET,
   transform(){if(q>0&&q<1){goal=goal?0:1;msg(goal?'Le ali tornano a ruotare in fuori…':'Trasformazione interrotta: le ali tornano sulle fiancate…');return;}   /* ripremendo T a metà la trasformazione si inverte subito, come sulla STYKE */
     if(!TR.ground||Math.abs(TR.v)>.6){msg('Fermati a terra per trasformare il trike');return;}goal=goal?0:1;TR.th=0;msg(goal?'Le ali ruotano in fuori…':'Le ali tornano sulle fiancate…');},
@@ -2399,12 +2399,12 @@ function retMoto(dt){const R=RETM,HX=SKHOME.x,ZR=-30.6,RA=-1.13*SKS,LW=2.35*SKS,
   if(R.st===0){const d=Math.hypot(A0.x-PL.x,A0.z-PL.z);bk(ramp(clamp(d*.9,3,14),5),kTo(A0.x,A0.z));
     if(d<2.4||(PL.x-A0.x)*D>0&&Math.abs(PL.z-ZR)<1.5){R.st=1;msg('STYKE: supera il passo carraio…');}}
   else if(R.st===1){const c=Math.cos(PL.yaw),rx=PL.x+c*RA,togo=(A.x-rx)*D,v=ramp(togo>.05?clamp(togo*1.3+.6,0,8):0,5);
-    bk(v,kTo(rx+D*Math.max(3.5,v*1.2),ZR));if(togo<=.05&&Math.abs(v)<.05){R.st=2;R.v=0;msg('STYKE: retromarcia nello Stysle…');}}
+    bk(v,kTo(rx+D*Math.max(3.5,v*1.2),ZR));if(togo<=.05&&Math.abs(v)<.05){R.st=2;R.v=0;msg('STYKE: retromarcia nell’Isola…');}}
   else{const fh={x:Math.cos(SKHOME.yaw),z:-Math.sin(SKHOME.yaw)},RH={x:HX+fh.x*RA,z:SKHOME.z+fh.z*RA};
     const c=Math.cos(PL.yaw),s=Math.sin(PL.yaw),rx=PL.x+c*RA,rz=PL.z-s*RA,along=(rx-RH.x)*fh.x+(rz-RH.z)*fh.z;
     const Ld=clamp(along*.45,1.4,4.2),gA=Math.max(0,along-Ld),gx=RH.x+fh.x*gA,gz=RH.z+fh.z*gA;
     const left=Math.hypot(rx-RH.x,rz-RH.z),v=ramp(along>.03?-clamp(left*1.0+.4,0,3.4):0,3.5);bk(v,kTo(gx,gz));
-    if(along<=.03&&Math.abs(v)<.06){PL.x=HX;PL.z=SKHOME.z;PL.yaw=SKHOME.yaw;PL.v=0;PL.steer=0;RETM=null;msg('STYKE parcheggiata nello Stysle');}}
+    if(along<=.03&&Math.abs(v)<.06){PL.x=HX;PL.z=SKHOME.z;PL.yaw=SKHOME.yaw;PL.v=0;PL.steer=0;RETM=null;msg('STYKE parcheggiata nell’Isola');}}
   return yr;}
 function pose(){GEARQ=ss(0,.3,q);GEAR=Math.max(GEARQ,ss(0,1,STAND));WJ=1-ss(.32,.62,q);const pa=ss(.64,1,q);
   setGear(GEAR);setJoin(WJ);setLift(0);   /* il modulo centrale resta alla stessa quota: niente sali-scendi quando si staccano le ruote */setArms(TH_CLOSED*(1-pa));FOLDA=0;rollFold(1-ss(0,.26,q));return pa;}
@@ -2459,9 +2459,9 @@ const api={id:'styke',name:'STYKE',occ:false,door:0,dist:6.5,obj:P,
   transform(){if(!this.occ)return;
     if(!docked){msg('Torna sopra i moduli ruota per ritrasformarla in moto (R)');return;}
     if(Math.abs(PL.v)>.3){msg('Fermati per trasformare la STYKE');return;}
-    if(qt===0){if(PL.x>ENV.GB.XI0-.5&&PL.x<ENV.GB.XI1+.5&&PL.z>ENV.GB.ZI0-.3&&PL.z<ENV.GB.ZI1){msg('Esci dallo Stysle per aprire i bracci');return;}qt=1;msg('STYKE: i pattini scendono, i moduli ruota si staccano, i bracci si aprono…');}
+    if(qt===0){qt=1;msg('STYKE: i pattini scendono, i moduli ruota si staccano, i bracci si aprono…');}
     else{qt=0;msg('STYKE: i bracci si chiudono e i moduli ruota si innestano…');}},
-  goHome(){if(!this.occ||!isMoto())return;if(Math.hypot(PL.x-SKHOME.x,PL.z-SKHOME.z)<.3){msg('STYKE già nello Stysle');return;}if(RETM){msg('Rientro nello Stysle già in corso');return;}RETM={st:0};msg('STYKE: rientro automatico nello Stysle…');},
+  goHome(){if(!this.occ||!isMoto())return;if(Math.hypot(PL.x-SKHOME.x,PL.z-SKHOME.z)<.3){msg('STYKE già nell’Isola');return;}if(RETM){msg('Rientro nell’Isola già in corso');return;}RETM={st:0};msg('STYKE: rientro automatico nell’Isola…');},
   homing:()=>!!RETM,
   toggleAuto(){if(!this.occ||docked)return;if(rpm<=110){msg('Rotori non ancora a regime');return;}auto=!auto;msg(auto?'Rientro automatico sui moduli ruota…':'Rientro annullato');},
   canEnter:pp=>landed()&&Math.abs(P.y-pp.y)<1.6&&distOBB(pp,P,B.yaw,q>.5?1.35:1.15,q>.5?1.05:.28)<1.2,
@@ -3191,7 +3191,7 @@ function wearPack(){if(!nearPack())return false;WORN=true;PLOCK=false;PARK.visib
 function dropPack(){if(!WORN)return;if(S.state!=='walk'){msg('Prima richiudi il monopattino nello zaino');return;}
   if(nearHook()){WORN=false;PLOCK=true;scene.attach(PARK);PARK.position.set(HOOK.x,PARK_GY+PARK_SHELF,HOOK.z);PARK.rotation.set(0,HOOK.ry,0);PARK.scale.setScalar(root.scale.x);PARK.visible=true;audio();click(1100,.06,.1);msg('Zaino riappeso al gancio');return;}   /* vicino al gancio: lo riappende per la maniglia */
   WORN=false;PLOCK=true;const f=V(Math.sin(S.heading),0,Math.cos(S.heading));scene.attach(PARK);PARK.position.set(root.position.x-f.x*.75,PARK_GY,root.position.z-f.z*.75);PARK.rotation.set(0,S.heading,0);PARK.scale.setScalar(root.scale.x);PARK.visible=true;audio();click(900,.06,.1);msg('Zaino lasciato a terra: avvicinati per indossarlo di nuovo');}
-function toggleScooter(){if(S.state!=='ride'&&BAT.pack<=0){msg('Zaino scarico: appendilo al gancio nello Stysle per ricaricarlo');return;}if(!WORN){msg('Prima indossa lo zaino-monopattino: è appeso al gancio nello Stysle');return;}if(S.state==='walk'||S.state==='folding')S.state='deploying';else S.state='folding';}
+function toggleScooter(){if(S.state!=='ride'&&BAT.pack<=0){msg('Zaino scarico: appendilo al gancio nell’Isola per ricaricarlo');return;}if(!WORN){msg('Prima indossa lo zaino-monopattino: è appeso al gancio nell’Isola');return;}if(S.state==='walk'||S.state==='folding')S.state='deploying';else S.state='folding';}
 function nearVeh(){const p=root.position;   /* anche sui tetti: conta la quota del veicolo rispetto a quella di Styman */for(const v of VEH)if(v.canEnter(p))return v;return null;}
 function startEnter(v){if(v.id==='styke'&&WORN&&!PKV){skPackStart(v,'off',()=>startEnter(v));return;}GL.veh=v;if(!GL.on){GL.t=0;GL.dir=1;GL.anim=true;GL.after=()=>doEnter(v);mode='glasses';S.speed=0;msg('Styman indossa gli occhiali da sole…');return;}doEnter(v);}
 let GLW=null;   /* STYCRAFT: gli occhiali si tolgono solo quando si è richiusa */
@@ -3450,7 +3450,7 @@ function buildShowroom(){if(SR.built)return;SR.built=true;
    const C=new THREE.PointLight(0xffe4c4,0,0,2);C.position.set(SR.x,HH-.6,SR.z);C.userData.on=105;C.userData.ctr=1;   /* luce centrale, uguale alle altre sei */   /* spenta: faceva una macchia luminosa al centro degli anelli del soffitto (resta per non cambiare il numero di luci) */scene.add(C);SR.lights.push(C);}
   /* ingresso dal garage: porta in legno come quella del garage, nella parete curva */
   {const d=bx(.95,2.1,.05,new THREE.MeshStandardMaterial({color:0x6d4a2f,roughness:.7}),0,1.05,RR-.03,false);SR.mkDoor('s',d,G,-.475,.018);
-   const cv=document.createElement('canvas');cv.width=512;cv.height=96;const c=cv.getContext('2d');c.fillStyle='#0e0f11';c.fillRect(0,0,512,96);c.fillStyle='#b9a27f';c.textAlign='center';c.textBaseline='middle';c.font='600 46px StyOrb, Helvetica, sans-serif';if('letterSpacing' in c)c.letterSpacing='8px';c.fillText('GARAGE',256,50);
+   const cv=document.createElement('canvas');cv.width=512;cv.height=96;const c=cv.getContext('2d');c.fillStyle='#0e0f11';c.fillRect(0,0,512,96);c.fillStyle='#b9a27f';c.textAlign='center';c.textBaseline='middle';c.font='600 46px StyOrb, Helvetica, sans-serif';if('letterSpacing' in c)c.letterSpacing='8px';c.fillText('ISOLA',256,50);
    const tx=new THREE.CanvasTexture(cv);tx.colorSpace=THREE.SRGBColorSpace;const sg=new THREE.Mesh(new THREE.PlaneGeometry(1.4,.26),new THREE.MeshStandardMaterial({map:tx,emissive:0xffffff,emissiveMap:tx,emissiveIntensity:.5}));sg.position.set(0,2.62,RR-.593);sg.rotation.y=PI;G.add(sg);
    const bk=new THREE.Mesh(new THREE.BoxGeometry(1.48,.32,.04),new THREE.MeshPhysicalMaterial({color:0xb9a27f,metalness:.8,roughness:.25}));bk.position.set(0,2.62,RR-.57);bk.castShadow=true;G.add(bk);}   /* insegna fissata sulla roccia del portale */
   /* pedane espositive con leggio; ogni leggio ha il suo datasheet (tasto D) */
@@ -3474,11 +3474,11 @@ function buildShowroom(){if(SR.built)return;SR.built=true;
   const mm=d=>d.L.toLocaleString('it-IT')+' × '+d.W.toLocaleString('it-IT')+' × '+d.H.toLocaleString('it-IT')+' mm';
   /* veicoli in esposizione: pedane e leggii fissi, le copie dei veicoli si rifanno a ogni ingresso dai modelli vivi del gioco */
   const dsT={
-    carR:(d)=>({t:'STYCAR',m:'DRIVE MODE',rows:[['Ingombro (L × P × H)',mm(d)],['Configurazione','trike a tre ruote, ali ripiegate'],['Velocità massima','90 km/h · 120 km/h con boost'],['Autonomia su strada','200 km'],['Batteria','unica per strada e volo'],['Trasformazione','T, da fermo']],ctrl:[['F','Sali / scendi'],['W S','Accelera · frena e retromarcia'],['A D','Sterza'],['Shift','Boost'],['T','Trasforma in aereo (da fermo)'],['R','Rientro automatico nello Stysle']]}),
-    carF:(d)=>({t:'STYCAR',m:'FLIGHT MODE',rows:[['Ingombro (L × P × H)',mm(d)],['Configurazione','ali aperte, eliche traenti'],['Velocità di decollo','circa 100 km/h'],['Velocità di crociera','120 km/h · 200 km/h con boost'],['Autonomia in volo','1 h 30 min'],['Batteria','unica per strada e volo']],ctrl:[['↑ ↓','Manetta: più · meno'],['S W','Cabra (decollo oltre 80 km/h) · picchia'],['A D','Virata coordinata (alettoni, timone e cloche)'],['Shift','Boost'],['T','Torna in configurazione strada (a terra)'],['R','Rientro automatico nello Stysle']]}),
-    skR:(d)=>({t:'STYKE',m:'DRIVE MODE',rows:[['Ingombro (L × P × H)',mm(d)],['Configurazione','moto: modulo centrale + moduli ruota'],['Ruote','Ø 550 mm, motore nel mozzo posteriore'],['Velocità massima','60 km/h · 90 km/h con boost'],['Autonomia su strada','80 km'],['Seduta','schienale e sedile imbottiti, roll-bar, cinture'],['Da ferma','carrello abbassato come cavalletto'],['Trasformazione','T: pattini, moduli staccati, bracci aperti']],ctrl:[['F','Sali / scendi'],['W S','Accelera · frena e retromarcia'],['A D','Sterza (lo sterzo segue la curva)'],['Shift','Boost'],['T','Trasforma in eVTOL (da fermo, fuori dallo Stysle)'],['R','Rientro automatico nello Stysle']]}),
+    carR:(d)=>({t:'STYCAR',m:'DRIVE MODE',rows:[['Ingombro (L × P × H)',mm(d)],['Configurazione','trike a tre ruote, ali ripiegate'],['Velocità massima','90 km/h · 120 km/h con boost'],['Autonomia su strada','200 km'],['Batteria','unica per strada e volo'],['Trasformazione','T, da fermo']],ctrl:[['F','Sali / scendi'],['W S','Accelera · frena e retromarcia'],['A D','Sterza'],['Shift','Boost'],['T','Trasforma in aereo (da fermo)'],['R','Rientro automatico nell’Isola']]}),
+    carF:(d)=>({t:'STYCAR',m:'FLIGHT MODE',rows:[['Ingombro (L × P × H)',mm(d)],['Configurazione','ali aperte, eliche traenti'],['Velocità di decollo','circa 100 km/h'],['Velocità di crociera','120 km/h · 200 km/h con boost'],['Autonomia in volo','1 h 30 min'],['Batteria','unica per strada e volo']],ctrl:[['↑ ↓','Manetta: più · meno'],['S W','Cabra (decollo oltre 80 km/h) · picchia'],['A D','Virata coordinata (alettoni, timone e cloche)'],['Shift','Boost'],['T','Torna in configurazione strada (a terra)'],['R','Rientro automatico nell’Isola']]}),
+    skR:(d)=>({t:'STYKE',m:'DRIVE MODE',rows:[['Ingombro (L × P × H)',mm(d)],['Configurazione','moto: modulo centrale + moduli ruota'],['Ruote','Ø 550 mm, motore nel mozzo posteriore'],['Velocità massima','60 km/h · 90 km/h con boost'],['Autonomia su strada','80 km'],['Seduta','schienale e sedile imbottiti, roll-bar, cinture'],['Da ferma','carrello abbassato come cavalletto'],['Trasformazione','T: pattini, moduli staccati, bracci aperti']],ctrl:[['F','Sali / scendi'],['W S','Accelera · frena e retromarcia'],['A D','Sterza (lo sterzo segue la curva)'],['Shift','Boost'],['T','Trasforma in eVTOL (da fermo)'],['R','Rientro automatico nell’Isola']]}),
     skF:(d)=>({t:'STYKE',m:'FLIGHT MODE',rows:[['Ingombro con moduli (L × P × H)',mm(d)],['Configurazione','eVTOL quadrirotore, moduli ruota a terra'],['Rotori','4 × Ø 1.350 mm, bracci ripiegabili'],['Pilota','pedaline fisse sul telaio, cloche'],['Velocità in volo','50 km/h · 70 km/h con boost'],['Salita','2,3 m/s · 3,6 m/s con boost'],['Autonomia in volo','30 min'],['Rientro','R: atterra tra i moduli e torna moto']],ctrl:[['↑ ↓','Sali · scendi (rotori a regime)'],['W S','Avanti · indietro'],['A D','Da ferma gira su se stessa · in movimento vira come un aereo'],['Shift','Boost'],['R','Rientro sui moduli ruota'],['T','Torna moto (sui moduli ruota)']]}),
-    pkB:(d)=>({t:'STYPACK',m:'BACKPACK MODE',rows:[['Ingombro (H × L × P)',d.H.toLocaleString('it-IT')+' × '+d.L.toLocaleString('it-IT')+' × '+d.W.toLocaleString('it-IT')+' mm'],['Configurazione','zaino rigido champagne, cinghie'],['Ricarica','appeso al gancio dello Stysle'],['Trasformazione','T: si apre in monopattino']],ctrl:[['F','Indossa · lascia · appendi al gancio'],['G','Lascia a terra'],['T','Apri in monopattino (indossato, fuori dallo showroom)']]}),
+    pkB:(d)=>({t:'STYPACK',m:'BACKPACK MODE',rows:[['Ingombro (H × L × P)',d.H.toLocaleString('it-IT')+' × '+d.L.toLocaleString('it-IT')+' × '+d.W.toLocaleString('it-IT')+' mm'],['Configurazione','zaino rigido champagne, cinghie'],['Ricarica','appeso al gancio dell’Isola'],['Trasformazione','T: si apre in monopattino']],ctrl:[['F','Indossa · lascia · appendi al gancio'],['G','Lascia a terra'],['T','Apri in monopattino (indossato, fuori dallo showroom)']]}),
     pkS:(d)=>({t:'STYPACK',m:'SCOOTER MODE',rows:[['Ingombro (L × P × H)',mm(d)],['Configurazione','monopattino elettrico a pianale'],['Ruote','Ø 130 mm'],['Velocità massima','20 km/h · 30 km/h con boost'],['Autonomia','20 km'],['Trasformazione','T: si richiude in zaino']],ctrl:[['W S','Accelera · frena'],['A D','Sterza'],['Shift','Boost fino a 30 km/h'],['Spazio','Salto'],['T','Richiudi in zaino']]})};
   window.__PACKLIVE={srcs:()=>[frameP],dur:2.4,rootM:()=>{root.updateMatrixWorld(true);return new THREE.Matrix4().copy(root.matrixWorld).invert().multiply(frameP.matrixWorld);},scale:()=>root.scale,
    save:()=>({t:S.t}),load:s=>{S.t=s.t;pose(0);},set:t=>{S.t=t;pose(0);root.updateMatrixWorld(true);}};   /* lo zaino che si apre in monopattino, con le pose del gioco */
@@ -3561,7 +3561,7 @@ function srGo(inside,cb,dl=720){if(SR.busy)return;SR.busy=true;if(inside)buildSh
   if(!f){f=document.createElement('div');f.id='fadeK';f.style.cssText='position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .45s ease;z-index:50';document.body.appendChild(f);}
   setTimeout(()=>requestAnimationFrame(()=>{f.style.opacity='1';}),dl);
   setTimeout(()=>{const B=ENV.GB;S.speed=0;S.fy=0;S.fv=0;S.jy=0;S.jv=0;
-    if(inside){try{SR.refresh&&SR.refresh();}catch(e){}root.position.set(SR.x,0,SR.z+SR.RR-1.4);S.heading=PI;msg('Showroom Styman Aeromotive');}else{root.position.set(B.XI0+1.4,0,B.ZI1-1.15);S.heading=PI;msg('Di nuovo nello Stysle');}
+    if(inside){try{SR.refresh&&SR.refresh();}catch(e){}root.position.set(SR.x,0,SR.z+SR.RR-1.4);S.heading=PI;msg('Showroom Styman Aeromotive');}else{root.position.set(B.XI0+1.4,0,B.ZI1-1.15);S.heading=PI;msg('Di nuovo nell’Isola');}
     root.rotation.set(0,S.heading,0);SR.in=inside;if(SR.g)SR.g.visible=inside;SR.rfF=0;for(const L of SR.lights)L.intensity=inside?(L.userData.on||105):0;CAM.yaw=S.heading+PI;CAM.pitch=.18;CAM.snap=true;cb&&cb();
     setTimeout(()=>{f.style.opacity='0';SR.busy=false;},380);},dl+480);}
 window.__SRGO=srGo;window.__SR=SR;
@@ -3712,7 +3712,7 @@ const STY={get mode(){return mode},get gl(){return GL},get cur(){return cur},get
      {const sk=VEH.find(v=>v.id==='styke');if(sk&&!sk.occ&&sk.obj&&sk.obj.x>ENV.GB.XI0&&sk.obj.x<ENV.GB.XI1&&sk.obj.z>ENV.GB.ZI0&&sk.obj.z<ENV.GB.ZI1)BAT.styke=Math.min(1,BAT.styke+dt/240);}   /* STYKE in garage: si ricarica */   /* sulla piattaforma: ricarica completa in 2 min e mezzo */
      const key=mode==='in'&&cur?({styke:'styke',stycraft:'craft',stycar:'car'})[cur.id]:(S.state==='ride'?'pack':null);
      const off=key&&BAT[key]<=0?(cur&&mode==='in'?cur.id:'pack'):null;
-     if(off&&off!==POWOFF){msg(off==='pack'?'Zaino scarico: richiudi il monopattino e appendilo al gancio per ricaricarlo':off==='styke'&&cur&&!cur.isMoto()?'STYKE scarica: atterraggio automatico':off==='stycar'?'STYCAR scarica':'STYKE scarica: lasciala nello Stysle a ricaricare');}
+     if(off&&off!==POWOFF){msg(off==='pack'?'Zaino scarico: richiudi il monopattino e appendilo al gancio per ricaricarlo':off==='styke'&&cur&&!cur.isMoto()?'STYKE scarica: atterraggio automatico':off==='stycar'?'STYCAR scarica':'STYKE scarica: lasciala nell’Isola a ricaricare');}
      POWOFF=off;if(off==='pack'&&S.state==='ride')S.state='folding';}
     HARN.visible=mode==='in'&&!!cur&&cur.id==='styke';   /* cinture allacciate in moto e in eVTOL */   /* cinture aeronautiche allacciate a bordo della STYKE */
     pose(dt);wearUpdate();},
@@ -3722,12 +3722,12 @@ const STY={get mode(){return mode},get gl(){return GL},get cur(){return cur},get
   prompt(){if(mode==='enter'||mode==='exit'||mode==='glasses'||mode==='skpack')return '';
     const kb=(k,t)=>`<span><kbd>${k}</kbd> ${t}</span>`;
     if(mode==='in'){const out=[];if(cur.canExit())out.push(kb('F','Scendi'));if(cur.id==='stycar'&&cur.obj.ground&&Math.abs(cur.obj.v)<.6)out.push(kb('T','Trasforma'));
-      if(cur.id==='stycar')out.push(kb('R',cur.homing()?'Rientro nello Stysle…':'Rientra nello Stysle'));
+      if(cur.id==='stycar')out.push(kb('R',cur.homing()?'Rientro nell’Isola…':'Rientra nell’Isola'));
       if(cur.id==='stycar'&&cur.isPlane()&&cur.obj.ground)out.push(kb('↑','Motore')+kb('S','Cabra: decolla oltre 80 km/h'));
-      if(cur.id==='styke'){if(cur.isDocked()&&cur.speed()<.3)out.push(kb('T','Trasforma'));if(!cur.isMoto()&&cur.isDocked()&&cur.canExit())out.push(kb('↑','Decolla'));if(cur.canAuto())out.push(kb('R','Rientra sui moduli ruota'));if(cur.isMoto())out.push(kb('R',cur.homing()?'Rientro nello Stysle…':'Rientra nello Stysle'));}
+      if(cur.id==='styke'){if(cur.isDocked()&&cur.speed()<.3)out.push(kb('T','Trasforma'));if(!cur.isMoto()&&cur.isDocked()&&cur.canExit())out.push(kb('↑','Decolla'));if(cur.canAuto())out.push(kb('R','Rientra sui moduli ruota'));if(cur.isMoto())out.push(kb('R',cur.homing()?'Rientro nell’Isola…':'Rientra nell’Isola'));}
       if(cur.id==='stycraft'&&cur.canExit())out.push(kb('↑','Decolla'));if(cur.id==='stycraft'&&cur.canAuto()&&!cur.isDocked())out.push(kb('R','Rientra sulla piattaforma'));return out.join('');}
     if(wait)return '<span>La valigia STYCRAFT si apre…</span>';
-    const out=[];const v=nearVeh();{const w=SR.nearDoor&&SR.nearDoor();if(w)out.push(kb('F',w==='in'?'Apri la porta dello showroom':'Torna nello Stysle'));}if(SR.near||SR.open)out.push(kb('F',SR.open?'Chiudi datasheet':'Datasheet '+(SR.near?SR.near.name:'')));if(SR.in)out.push(kb('T',CAM.fp?'Terza persona':'Prima persona'));if(nearSwitch())out.push(kb('F','Interruttore: cambia la luce'));else if(mode==='foot'&&(S.state==='ride'||S.state==='deploying'||S.state==='folding'))out.push(kb('T','Trasforma'));   /* sul monopattino: T lo richiude in zaino */
+    const out=[];const v=nearVeh();{const w=SR.nearDoor&&SR.nearDoor();if(w)out.push(kb('F',w==='in'?'Apri la porta dello showroom':'Torna nell’Isola'));}if(SR.near||SR.open)out.push(kb('F',SR.open?'Chiudi datasheet':'Datasheet '+(SR.near?SR.near.name:'')));if(SR.in)out.push(kb('T',CAM.fp?'Terza persona':'Prima persona'));if(nearSwitch())out.push(kb('F','Interruttore: cambia la luce'));else if(mode==='foot'&&(S.state==='ride'||S.state==='deploying'||S.state==='folding'))out.push(kb('T','Trasforma'));   /* sul monopattino: T lo richiude in zaino */
     else if(WORN&&S.state==='walk'&&!SR.in)out.push(kb('T','Trasforma')+(v?'':kb('F',nearHook()?'Appendi lo Stypack':'Lascia lo Stypack')));if(!v&&nearPack())out.push(kb('F','Indossa lo Stypack'));if(v)out.push(kb('F',v.id==='stycar'?'Guida la STYCAR':v.id==='styke'?'Guida la STYKE':(v.isOpen()?'Sali sulla STYCRAFT':(v.inGarage&&v.inGarage()?'Porta fuori la STYCRAFT e aprila':'Apri la valigia STYCRAFT e sali'))));
     
     for(const w of VEH)if(w.gatePrompt){const g=w.gatePrompt(root.position);if(g){const [k,...rest]=g.split('|');if(rest.length){out.push(kb(k,rest[0]));if(rest[1])out.push('<span>'+rest[1]+'</span>');}else out.push('<span>'+g+'</span>');}}
@@ -4068,7 +4068,7 @@ for(const v of VEH){const s=v.seat;if(s&&s.parent&&s.pos)s.parent.userData.seatP
  window.__TODNEXT=()=>{apply((cur+1)%P.length);msg(P[cur].n);};}   /* il momento del giorno si cambia con l'interruttore in garage (non più con L) */
 /* isola ridotta con una strada ad anello attorno al garage: la strada di fronte prosegue e gira tutta intorno alla casa; l'isola è grande quanto basta a contenerla */
 const LOOP={x0:-57.75,x1:-24.75,z0:-74.875,z1:2.5,r:9,rw:7};   /* lato nord dell'anello portato subito dietro la casa */   /* anello ruotato di 90°: casa e garage al centro in senso trasversale, i veicoli escono dritti verso il centro della piazza (20 m davanti) */
-if(MINI){const ADD=(...os)=>{for(const o of os){o.userData.keepAll=1;scene.add(o);}};const I=ENV.ISL;const EXTL=0;Object.assign(I,{cx:2*(LOOP.x0+LOOP.x1)/2+22.875,cz:2*(LOOP.z0+LOOP.z1)/2+26.4375,ax:45.875,az:59.4375,p:5,rr:20})   /* casa e veicoli al lato opposto, girati di 180°: l'anello è simmetrico, quindi si ruotano di 180° attorno al suo centro l'isola e le strade del quartiere */   /* rettangolo con angoli arrotondati a 7,5 m esatti dal bordo delle strade esterne (gli angoli hanno lo stesso centro delle curve delle strade) */   /* tolta la parte a sinistra (-x): resta il quartiere a destra dell'anello */   /* isola allargata (lato sud invariato: il cancello e il ponte restano dove sono) */;   /* isola allungata di 40 m verso sinistra (verso -x, a sinistra guardando dallo Stysle all'inizio) */
+if(MINI){const ADD=(...os)=>{for(const o of os){o.userData.keepAll=1;scene.add(o);}};const I=ENV.ISL;const EXTL=0;Object.assign(I,{cx:2*(LOOP.x0+LOOP.x1)/2+22.875,cz:2*(LOOP.z0+LOOP.z1)/2+26.4375,ax:45.875,az:59.4375,p:5,rr:20})   /* casa e veicoli al lato opposto, girati di 180°: l'anello è simmetrico, quindi si ruotano di 180° attorno al suo centro l'isola e le strade del quartiere */   /* rettangolo con angoli arrotondati a 7,5 m esatti dal bordo delle strade esterne (gli angoli hanno lo stesso centro delle curve delle strade) */   /* tolta la parte a sinistra (-x): resta il quartiere a destra dell'anello */   /* isola allargata (lato sud invariato: il cancello e il ponte restano dove sono) */;   /* isola allungata di 40 m verso sinistra (verso -x, a sinistra guardando dall’Isola all'inizio) */
   const islPt=t=>{const c=Math.cos(t),s=Math.sin(t),e=2/I.p;if(I.rr!=null){const g=ENV.gRR(I,I.cx+c,I.cz+s);return[I.cx+c/g,I.cz+s/g];}return [Math.sign(c)*Math.pow(Math.abs(c),e)*I.ax+I.cx,Math.sign(s)*Math.pow(Math.abs(s),e)*I.az+I.cz];};
   /* terreno: stesso lastricato, nuova sagoma */
   let land=null;for(const o of scene.children)if(o.userData.keepAll&&o.isMesh)land=o;
@@ -4638,7 +4638,7 @@ var PNAME='Styman';
    for(const k in keys)keys[k]=false;PRESS.length=0;try{renderer.compile(scene,camera);}catch(e){}pk.classList.add('out');setTimeout(()=>{if(pk.classList.contains('out'))pk.hidden=true;},480);window.__PAUSE=0;window.__PICKSKIP=0;setTimeout(()=>{CAM.snap=false;},300);msg('Si parte con '+PNAME+'!');if(document.body.classList.contains('touch')){const h=document.getElementById('home'),hd=document.querySelector('.hud');if(h&&hd){hd.classList.add('withHome');hd.prepend(h);}}};   /* la schermata iniziale resta pronta, solo nascosta */
  $('pickP').onclick=()=>show(sel-1);$('pickN').onclick=()=>show(sel+1);$('pickGo').onclick=()=>choose(sel);
  /* ===== scegli il veicolo: carosello STYPACK, STYKE, STYCAR (modalità chiusa); la scheda apre datasheet + modello 3D su nero, T trasforma come nel gioco, Esc chiude ===== */
- const VEHS=[{n:'STYPACK',m:'BACKPACK MODE',a:'pkB',b:'pkS',L:'__PACKLIVE'},{n:'STYKE',m:'DRIVE MODE',a:'skR',b:'skF',L:'__STYKELIVE'},{n:'STYCAR',m:'DRIVE MODE',a:'carR',b:'carF',L:'__CARLIVE'},{n:'GARAGE',m:'ENTRA NELLA SIMULAZIONE',door:true}];
+ const VEHS=[{n:'STYPACK',m:'BACKPACK MODE',a:'pkB',b:'pkS',L:'__PACKLIVE'},{n:'STYKE',m:'DRIVE MODE',a:'skR',b:'skF',L:'__STYKELIVE'},{n:'STYCAR',m:'DRIVE MODE',a:'carR',b:'carF',L:'__CARLIVE'},{n:'ISOLA',m:'ENTRA NELLA SIMULAZIONE',door:true}];
  const VL=$('vehL'),WR=pk.querySelector('.wrap'),VC=VEHS.map((v,i)=>{const c=document.createElement('button');c.className='pc veh';c.innerHTML='<img alt=""><div class="t"><b>'+v.n+'</b><small>'+v.m+'</small></div>';c.addEventListener('click',e=>{e.stopPropagation();if(!pk.classList.contains('ready'))return;if(i===vsel)vAct(i);else vshow(i);});VL.appendChild(c);return c;});
  const VD=VEHS.map((v,i)=>{const d=document.createElement('i');$('vehDots').appendChild(d);return d;});
  let vsel=0,sec=1;WR.classList.add('s2');   /* si parte dalla scelta del veicolo / ingresso nella simulazione */
