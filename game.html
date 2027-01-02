@@ -3486,7 +3486,9 @@ function buildShowroom(){if(SR.built)return;SR.built=true;
    save:()=>({t:S.t}),load:s=>{S.t=s.t;pose(0);},set:t=>{S.t=t;pose(0);root.updateMatrixWorld(true);}};   /* lo zaino che si apre in monopattino, con le pose del gioco */
   const snapScooter=()=>{const st=S.t;S.t=1;pose(0);root.updateMatrixWorld(true);const M=new THREE.Matrix4().copy(root.matrixWorld).invert().multiply(frameP.matrixWorld);
     const sc=frameP.clone(true);sc.visible=true;S.t=st;pose(0);sc.matrixAutoUpdate=true;M.decompose(sc.position,sc.quaternion,sc.scale);const w=new THREE.Group();w.add(sc);w.scale.copy(root.scale);return w;};
-  const snapPack=()=>{const pk=PARK.clone(true);pk.visible=true;pk.position.set(0,0,0);pk.rotation.set(0,0,0);return pk;};
+  const snapPack=()=>{const st=S.t;S.t=0;pose(0);root.updateMatrixWorld(true);const M=new THREE.Matrix4().copy(root.matrixWorld).invert().multiply(frameP.matrixWorld);   /* zaino chiuso: stessa copia del monopattino ma con la trasformazione a 0 (il gancio da solo è vuoto) */
+    const sc=frameP.clone(true);sc.visible=true;S.t=st;pose(0);sc.matrixAutoUpdate=true;M.decompose(sc.position,sc.quaternion,sc.scale);const w=new THREE.Group();w.add(sc);w.scale.copy(root.scale);
+    if(PARK.children.length){const pk=PARK.clone(true);pk.visible=true;pk.position.set(0,0,0);pk.rotation.set(0,0,0);let n=0;pk.traverse(c=>{if(c.isMesh)n++;});if(n)return pk;}return w;};
   /* esposizione in circolo (da sinistra guardando dall'ingresso), musi verso il centro: zaino, monopattino, STYKE moto, STYKE eVTOL, STYCAR road, STYCAR volo (l'ingresso resta libero) */
   const CC={x:0,z:0},RC=7.2;
   const ring=[
