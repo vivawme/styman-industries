@@ -4650,14 +4650,14 @@ var PNAME='Styman';
  const still=(els,f)=>{for(const e of els)e.style.transition='none';f();void document.body.offsetWidth;requestAnimationFrame(()=>requestAnimationFrame(()=>{for(const e of els)e.style.transition='';}));};   /* posiziona il carosello senza animazione: appena ricompare non deve vedersi scorrere */
  const toS2=()=>{sec=1;WR.classList.add('s2');requestAnimationFrame(()=>still([VL,...VC],()=>vshow(vsel)));pk.scrollTop=0;};
  const toS1=()=>{sec=0;WR.classList.remove('s2');pk.scrollTop=0;if(window.__FITC)window.__FITC();still([L,...cards],()=>show(sel));requestAnimationFrame(()=>{if(window.__FITC)window.__FITC();still([L,...cards],()=>show(sel));});};
- /* l'Isola è protetta da password: la si chiede dopo aver premuto la scheda (una volta per sessione del browser) */
- const PWH=2361441219,pwh=t=>{let h=0x811c9dc5;for(const c of new TextEncoder().encode(t)){h^=c;h=Math.imul(h,0x01000193)>>>0;}return h;};
- const pwOk=()=>{try{return sessionStorage.getItem('styIsola')==='1';}catch(e){return !!window.__PWDONE;}},pwSet=()=>{window.__PWDONE=1;try{sessionStorage.setItem('styIsola','1');}catch(e){}};
+ /* l'Isola è protetta da un PIN: la si chiede dopo aver premuto la scheda (una volta per sessione del browser) */
+ const PWH=2395622959,pwh=t=>{let h=0x811c9dc5;for(const c of new TextEncoder().encode(t)){h^=c;h=Math.imul(h,0x01000193)>>>0;}return h;};
+ const pwOk=()=>{try{return sessionStorage.getItem('styIsolaPin')==='1';}catch(e){return !!window.__PWDONE;}},pwSet=()=>{window.__PWDONE=1;try{sessionStorage.setItem('styIsolaPin','1');}catch(e){}};
  const askPw=go=>{if(pwOk()){go();return;}if(document.getElementById('pwBox'))return;window.__PWOPEN=1;
   const o=document.createElement('div');o.id='pwBox';o.style.cssText='position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)';
   o.innerHTML='<form style="width:min(340px,86vw);padding:26px 24px 20px;border:1px solid #b9a27f55;border-radius:14px;background:#0d0d0f;color:#e9dcc4;font:15px/1.4 StyOrb,Helvetica,Arial,sans-serif;text-align:center;box-shadow:0 20px 60px #000">'
-   +'<div style="letter-spacing:.3em;font-size:13px;color:#b9a27f;margin-bottom:6px">ISOLA</div><div style="font-size:14px;margin-bottom:16px;opacity:.85">Inserisci la password per entrare</div>'
-   +'<input type="password" autocomplete="off" autocapitalize="off" spellcheck="false" style="width:100%;box-sizing:border-box;padding:12px 14px;border-radius:9px;border:1px solid #b9a27f88;background:#17171a;color:#fff;font:16px Helvetica,Arial,sans-serif;outline:none;text-align:center">'
+   +'<div style="letter-spacing:.3em;font-size:13px;color:#b9a27f;margin-bottom:6px">ISOLA</div><div style="font-size:14px;margin-bottom:16px;opacity:.85">Inserisci il PIN per entrare</div>'
+   +'<input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="off" autocapitalize="off" spellcheck="false" style="width:100%;box-sizing:border-box;padding:12px 14px;border-radius:9px;border:1px solid #b9a27f88;background:#17171a;color:#fff;font:22px Helvetica,Arial,sans-serif;letter-spacing:.5em;outline:none;text-align:center">'
    +'<div class="pwE" style="height:18px;margin-top:8px;font-size:12px;color:#e07a6a"></div>'
    +'<div style="display:flex;gap:10px;margin-top:8px"><button type="button" class="pwN" style="flex:1;padding:11px;border-radius:9px;border:1px solid #555;background:transparent;color:#bbb;font:inherit;font-size:13px;cursor:pointer">Annulla</button>'
    +'<button type="submit" style="flex:1;padding:11px;border-radius:9px;border:0;background:#b9a27f;color:#111;font:inherit;font-size:13px;font-weight:600;cursor:pointer">Entra</button></div></form>';
@@ -4665,7 +4665,7 @@ var PNAME='Styman';
   const close=()=>{o.remove();window.__PWOPEN=0;};
   ['keydown','keyup','keypress','pointerdown','pointerup','click'].forEach(t=>o.addEventListener(t,e=>{e.stopPropagation();if(t==='keydown'&&e.key==='Escape')close();}));
   o.querySelector('.pwN').onclick=close;o.addEventListener('click',e=>{if(e.target===o)close();});
-  f.onsubmit=e=>{e.preventDefault();if(pwh(inp.value)===PWH){pwSet();close();go();}else{er.textContent='Password errata';inp.value='';inp.focus();f.animate([{transform:'translateX(0)'},{transform:'translateX(-8px)'},{transform:'translateX(8px)'},{transform:'translateX(0)'}],{duration:260});}};
+  f.onsubmit=e=>{e.preventDefault();if(pwh(inp.value)===PWH){pwSet();close();go();}else{er.textContent='PIN errato';inp.value='';inp.focus();f.animate([{transform:'translateX(0)'},{transform:'translateX(-8px)'},{transform:'translateX(8px)'},{transform:'translateX(0)'}],{duration:260});}};
   setTimeout(()=>inp.focus(),30);};
  const vAct=i=>{if(VEHS[i].door)askPw(toS1);else vOpen(i);};   /* la porta del garage porta alla scelta del personaggio */
  $('vehP').onclick=e=>{e.stopPropagation();vshow(vsel-1);};$('vehN').onclick=e=>{e.stopPropagation();vshow(vsel+1);};$('vehGo').onclick=e=>{e.stopPropagation();if(pk.classList.contains('ready'))vAct(vsel);};
