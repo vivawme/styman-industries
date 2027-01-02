@@ -2552,8 +2552,8 @@ const api={id:'styke',name:'STYKE',occ:false,door:0,dist:6.5,obj:P,
  const draw=f=>{c.fillStyle='#111214';c.fillRect(0,0,1300,575);c.strokeStyle='#b9a27f';c.lineWidth=18;c.strokeRect(22,22,1256,531);c.lineWidth=4;c.strokeRect(48,48,1204,479);
   c.fillStyle='#b9a27f';for(const [x,y] of[[48,48],[1252,48],[48,527],[1252,527]]){c.fillRect(x-14,y-3,28,6);c.fillRect(x-3,y-14,6,28);}   /* tacche angolari tecniche */
   c.textAlign='center';c.textBaseline='middle';c.fillStyle='#e9dcc4';c.font='700 158px '+f;if('letterSpacing' in c)c.letterSpacing='18px';c.fillText('STYMAN',650,222);
-  c.fillStyle='#b9a27f';c.fillRect(250,322,800,5);   /* filetto di separazione */
-  c.font='500 92px '+f;if('letterSpacing' in c)c.letterSpacing='20px';c.fillText('AEROMOTIVE',650,420);};
+  c.font='500 92px '+f;if('letterSpacing' in c)c.letterSpacing='20px';{const m=c.measureText('AEROMOTIVE'),l=650-m.actualBoundingBoxLeft,r=650+m.actualBoundingBoxRight;c.fillStyle='#b9a27f';c.fillRect(l,322,r-l,5);}   /* filetto di separazione: largo esattamente quanto AEROMOTIVE, dalla A alla E */
+  c.fillText('AEROMOTIVE',650,420);};
  document.fonts.load('700 100px StyOrb','STYMAN').then(()=>{draw('StyOrb, Helvetica, sans-serif');tx.needsUpdate=true;}).catch(()=>{draw('Helvetica, Arial, sans-serif');tx.needsUpdate=true;});   /* l'insegna del garage si disegna solo col suo carattere */
  const tx=new THREE.CanvasTexture(cv);tx.colorSpace=THREE.SRGBColorSpace;tx.anisotropy=8;
  /* carattere high-tech e industriale: Orbitron (OFL) incorporato, ridisegna l'insegna appena caricato */
@@ -3431,7 +3431,7 @@ function buildShowroom(){if(SR.built)return;SR.built=true;
   /* logo retroilluminato sulla parete di fondo */
   {const cv=document.createElement('canvas');cv.width=2048;cv.height=640;const c=cv.getContext('2d');c.fillStyle='#0e0f11';c.fillRect(0,0,2048,640);c.strokeStyle='#b9a27f';c.lineWidth=10;c.strokeRect(24,24,2000,592);
    c.textAlign='center';c.textBaseline='middle';c.fillStyle='#efe3cb';c.font='700 230px StyOrb, Helvetica, sans-serif';if('letterSpacing' in c)c.letterSpacing='30px';c.fillText('STYMAN',1024,250);
-   c.fillStyle='#b9a27f';c.fillRect(560,380,928,6);c.font='500 120px StyOrb, Helvetica, sans-serif';if('letterSpacing' in c)c.letterSpacing='40px';c.fillText('AEROMOTIVE',1024,500);
+   c.fillStyle='#b9a27f';c.font='500 120px StyOrb, Helvetica, sans-serif';if('letterSpacing' in c)c.letterSpacing='40px';{const m=c.measureText('AEROMOTIVE');c.fillRect(1024-m.actualBoundingBoxLeft,380,m.actualBoundingBoxLeft+m.actualBoundingBoxRight,6);}c.fillText('AEROMOTIVE',1024,500);
    const tx=new THREE.CanvasTexture(cv);tx.colorSpace=THREE.SRGBColorSpace;tx.anisotropy=8;SR.logoTx=tx;
    const zb=-Math.sqrt(RR*RR-3.9*3.9)+.32;   /* staccata dalla roccia: si vedono i perni */   /* pannello piano appoggiato alla parete curva */
    const lg=new THREE.Mesh(new THREE.PlaneGeometry(7.35,2.3),new THREE.MeshStandardMaterial({map:tx,emissive:0xffffff,emissiveMap:tx,emissiveIntensity:.55,roughness:.4}));lg.position.set(0,3.85,zb+.042);G.add(lg);
@@ -4721,5 +4721,8 @@ window.__camera=camera;window.__THREE=THREE;window.__renderer=renderer;window.__
 </script>
 <script>/* la casetta in alto a sinistra fa esattamente quello che fa il tasto H */
 document.getElementById('home').addEventListener('click',e=>{e.stopPropagation();e.currentTarget.blur();const o={code:'KeyH',key:'h',bubbles:true,cancelable:true};dispatchEvent(new KeyboardEvent('keydown',o));setTimeout(()=>dispatchEvent(new KeyboardEvent('keyup',o)),60);});</script>
+<script>/* filetto delle insegne largo quanto AEROMOTIVE, dalla A alla E (tolti rientro e spaziatura dopo l'ultima lettera) */
+(()=>{const fit=()=>document.querySelectorAll('.bgs').forEach(b=>{const sp=b.querySelector('span'),i=b.querySelector('i');if(!sp||!i||!sp.offsetWidth)return;const fs=parseFloat(getComputedStyle(sp).fontSize);i.style.width=Math.max(0,sp.offsetWidth-.84*fs)+'px';});
+fit();addEventListener('resize',fit);document.fonts&&document.fonts.ready.then(fit);new MutationObserver(fit).observe(document.body,{childList:true,subtree:false,attributes:true,attributeFilter:['hidden','class']});setInterval(fit,700);})();</script>
 </body>
 </html>
